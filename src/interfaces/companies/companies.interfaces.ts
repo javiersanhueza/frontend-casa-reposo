@@ -1,17 +1,27 @@
 export interface Company {
+  id?: number;
   companyId: number;
   name: string;
+  companyName?: string;
   rut: string;
-  dateStart: string;
-  imagen: string;
-  mapUrl: string;
-  address: string;
-  city: string;
-  commune: string;
-  description: string;
-  listResidents: Resident[],
-  listOwners: Owner[],
-  listEmployees: Employee[],
+  companyRut?: string;
+  dateStart?: string;
+  imagen?: string;
+  mapUrl?: string;
+  address?: string;
+  region?: string;
+  city?: string;
+  commune?: string;
+  phone?: string;
+  status?: string;
+  description?: string;
+  residents?: number;
+  employees?: number;
+  users?: number;
+  owners?: number;
+  listResidents?: Resident[];
+  listOwners?: Owner[];
+  listEmployees?: Employee[];
 }
 
 export interface NewCompany {
@@ -22,6 +32,8 @@ export interface NewCompany {
   city: string;
   commune: string;
   address: string;
+  phone?: string;
+  status?: string;
   description: string;
   mapUrl: string;
   dateStart: string;

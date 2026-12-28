@@ -2,15 +2,6 @@ import { route } from 'quasar/wrappers';
 import { createRouter, createMemoryHistory, createWebHistory, createWebHashHistory } from 'vue-router';
 import routes from './routes';
 
-interface UserRoles {
-  superUser: boolean;
-  admin: boolean;
-  owner: boolean;
-  employee: boolean;
-  proxy: boolean;
-  [key: string]: boolean;
-}
-
 export default route(function (/* { store, ssrContext } */) {
   const createHistory = process.env.SERVER
     ? createMemoryHistory
@@ -39,12 +30,9 @@ export default route(function (/* { store, ssrContext } */) {
     }
 
     if (allowedRoles && user) {
-      const userRole = (user.role || '').toUpperCase();
-      const hasPermission = userRole === 'SUPERUSER' || allowedRoles.some((roleKey) => {
-        if (roleKey.toUpperCase() === userRole) return true;
-        if (roleKey.toLowerCase() === 'superuser' && userRole === 'SUPERUSER') return true;
-        return user.roles && user.roles[roleKey as keyof UserRoles] === true;
-      });
+      const userRole = String(user.role || '').toUpperCase();
+      const normalizedAllowed = allowedRoles.map((r) => r.toUpperCase());
+      const hasPermission = userRole === 'SUPERUSER' || normalizedAllowed.includes(userRole);
 
       if (!hasPermission) {
         return next({ name: 'Home' });

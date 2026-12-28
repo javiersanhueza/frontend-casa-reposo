@@ -1,170 +1,277 @@
 <template>
-  <div class="q-pa-md">
-    <div class="row justify-end q-mb-md">
-      <q-input
-        filled
-        dense
-        debounce="500"
-        v-model="filter"
-        placeholder="Buscar usuario..."
-        clearable
-        prepend-inner-icon="search"
-        class="q-mr-sm"
-        @clear="filter = ''"
-      />
+  <div class="residences-component-container">
+    <!-- Barra de Herramientas -->
+    <div class="toolbar-wrapper q-pa-md">
+      <div class="row items-center justify-between q-col-gutter-sm">
+        <div class="col-12 col-sm-auto">
+          <div class="text-subtitle2 text-weight-bold text-grey-9 row items-center">
+            <q-icon name="domain" size="18px" color="primary" class="q-mr-xs" />
+            Directorio de Establecimientos
+            <q-badge color="blue-1" text-color="primary" rounded class="q-ml-sm text-weight-bolder">
+              {{ residencesList.length }}
+            </q-badge>
+          </div>
+        </div>
+
+        <div class="col-12 col-sm-auto">
+          <div class="row items-center q-gutter-sm no-wrap">
+            <q-input
+              outlined
+              dense
+              debounce="400"
+              v-model="searchQuery"
+              placeholder="Buscar por nombre, RUT, comuna..."
+              class="search-input"
+              clearable
+              @update:model-value="onSearchChange"
+              @clear="onSearchClear"
+            >
+              <template v-slot:prepend>
+                <q-icon name="search" size="18px" color="grey-6" />
+              </template>
+            </q-input>
+
+            <q-btn
+              flat
+              round
+              dense
+              color="primary"
+              icon="refresh"
+              :loading="isLoading"
+              @click="refreshData"
+              class="refresh-btn"
+            >
+              <q-tooltip>Actualizar residencias</q-tooltip>
+            </q-btn>
+          </div>
+        </div>
+      </div>
     </div>
 
-    <q-table
-      flat
-      grid
-      :rows="filteredResidences"
-      row-key="companyId"
-      no-data-label="No hay residencias registradas"
-      hide-bottom
-      class="bg-transparent"
-    >
-      <template v-slot:item="props">
-        <div class="q-pa-sm col-12 col-sm-6 col-md-4 col-lg-3">
-          <q-card
-            class="residence-card shadow-3 cursor-pointer"
-            @click="openResidenceDetails(props.row)"
-          >
-            <div
-              style="height: 150px; position: relative"
-              class="bg-grey-3 flex flex-center overflow-hidden"
-            >
-              <img
-                v-if="props.row.imagen"
-                :src="props.row.imagen"
-                style="height: 100%; width: 100%; object-fit: cover"
-              />
+    <q-separator class="header-divider" />
 
-              <q-icon v-else name="apartment" size="80px" color="grey-5" />
+    <!-- Skeletons de Carga -->
+    <div v-if="isLoading && residencesList.length === 0" class="row q-col-gutter-md q-pa-md">
+      <div v-for="n in 3" :key="n" class="col-12 col-md-6 col-lg-4">
+        <div class="skeleton-card q-pa-md">
+          <q-skeleton type="rect" height="80px" class="q-mb-md rounded-borders" />
+          <q-skeleton type="text" width="60%" height="22px" />
+          <q-skeleton type="text" width="40%" height="16px" class="q-mb-md" />
+          <q-skeleton type="rect" height="32px" class="rounded-borders" />
+        </div>
+      </div>
+    </div>
 
-              <div class="absolute-top-right q-pa-sm row q-gutter-sm">
-                <q-btn
-                  round
-                  color="white"
-                  text-color="primary"
-                  icon="edit"
-                  size="sm"
-                  class="shadow-2"
-                  @click.stop="openDialogEdit(props.row)"
-                >
-                  <q-tooltip>Editar Residencia</q-tooltip>
-                </q-btn>
-
-                <q-btn
-                  round
-                  color="white"
-                  text-color="negative"
-                  icon="delete"
-                  size="sm"
-                  class="shadow-2"
-                  @click.stop="openDialogDelete(props.row)"
-                >
-                  <q-tooltip>Eliminar Residencia</q-tooltip>
-                </q-btn>
+    <!-- Grid de Tarjetas Ejecutivas -->
+    <div v-else-if="residencesList.length > 0" class="row q-col-gutter-md q-pa-md">
+      <div
+        v-for="residence in residencesList"
+        :key="residence.companyId"
+        class="col-12 col-md-6 col-lg-4"
+      >
+        <div class="residence-card cursor-pointer" @click="openResidenceDetails(residence)">
+          <!-- Cabecera de Sede -->
+          <div class="residence-card-banner q-pa-md row items-start justify-between no-wrap">
+            <div class="row items-center no-wrap col">
+              <div class="residence-avatar flex flex-center q-mr-md">
+                <q-icon name="apartment" size="24px" color="white" />
+              </div>
+              <div class="ellipsis">
+                <div class="text-subtitle1 text-weight-bolder text-grey-9 ellipsis">
+                  {{ residence.name }}
+                </div>
+                <div class="text-caption text-grey-7 font-mono">
+                  RUT: {{ residence.rut || 'Sin registrar' }}
+                </div>
               </div>
             </div>
 
-            <q-card-section>
-              <div class="row no-wrap items-center">
-                <div class="col text-h6 ellipsis">{{ props.row.name }}</div>
-              </div>
-              <div class="text-caption text-grey-6 q-mb-xs">
-                RUT: {{ props.row.rut }}
-              </div>
-
-              <div class="row items-center text-body2 text-grey-8 q-mt-sm">
-                <q-icon
-                  name="location_on"
-                  color="negative"
-                  size="18px"
-                  class="q-mr-xs"
-                />
-                <span class="ellipsis"
-                  >{{ props.row.commune }}, {{ props.row.region }}</span
-                >
-              </div>
-            </q-card-section>
-
-            <q-separator />
-
-            <q-card-actions class="q-px-md q-py-sm justify-between bg-grey-1">
-              <q-chip dense color="blue-1" text-color="blue-8" icon="elderly">
-                {{ props.row.residents || 0 }} Residentes
-              </q-chip>
-              <q-chip dense color="teal-1" text-color="teal-8" icon="badge">
-                {{ props.row.employees || 0 }} Empleados
-              </q-chip>
-              <q-chip
+            <div class="row items-center q-gutter-xs" @click.stop>
+              <q-btn
+                flat
+                round
                 dense
-                color="orange-1"
-                text-color="orange-8"
-                icon="admin_panel_settings"
+                size="sm"
+                color="primary"
+                icon="edit"
+                class="action-btn action-btn-edit"
+                @click="openDialogEdit(residence)"
               >
-                {{ props.row.owners || 0 }} Dueños
-              </q-chip>
-            </q-card-actions>
-          </q-card>
+                <q-tooltip>Editar residencia</q-tooltip>
+              </q-btn>
+              <q-btn
+                flat
+                round
+                dense
+                size="sm"
+                color="negative"
+                icon="delete_outline"
+                class="action-btn action-btn-delete"
+                @click="confirmDelete(residence)"
+              >
+                <q-tooltip>Eliminar residencia</q-tooltip>
+              </q-btn>
+            </div>
+          </div>
+
+          <q-separator class="card-divider" />
+
+          <!-- Información Operativa -->
+          <div class="q-pa-md residence-card-body">
+            <div class="row items-center justify-between q-mb-sm">
+              <span class="status-indicator row items-center">
+                <span class="status-dot"></span>
+                <span>Operativa</span>
+              </span>
+              <span class="text-caption text-grey-6 font-mono">ID #{{ residence.companyId }}</span>
+            </div>
+
+            <div class="info-line row items-center text-body2 text-grey-8 q-mb-xs">
+              <q-icon name="location_on" size="16px" color="primary" class="q-mr-xs" />
+              <span class="ellipsis">
+                {{ residence.commune || 'Santiago' }}, {{ residence.region || 'Región Metropolitana' }}
+              </span>
+            </div>
+
+            <div class="info-line row items-center text-caption text-grey-7 q-mb-xs" v-if="residence.address">
+              <q-icon name="signpost" size="15px" color="grey-6" class="q-mr-xs" />
+              <span class="ellipsis">{{ residence.address }}</span>
+            </div>
+
+            <div class="info-line row items-center text-caption text-grey-7" v-if="residence.phone">
+              <q-icon name="phone" size="15px" color="teal-7" class="q-mr-xs" />
+              <span>{{ residence.phone }}</span>
+            </div>
+          </div>
+
+          <q-separator class="card-divider" />
+
+          <!-- Métricas por Sede -->
+          <div class="residence-card-footer q-px-md q-py-sm row items-center justify-between q-gutter-xs">
+            <span class="metric-chip chip-clinical">
+              <q-icon name="elderly" size="14px" class="q-mr-xs" />
+              {{ residence.residents || 0 }} Residentes
+            </span>
+            <span class="metric-chip chip-indigo">
+              <q-icon name="medical_services" size="14px" class="q-mr-xs" />
+              {{ residence.employees || 0 }} Personal
+            </span>
+            <span class="metric-chip chip-blue">
+              <q-icon name="shield" size="14px" class="q-mr-xs" />
+              {{ residence.owners || 0 }} Admins
+            </span>
+          </div>
         </div>
-      </template>
-    </q-table>
-
-    <pagination-controls
-      v-if="
-        residenceStore.residences &&
-        residenceStore.residences.length > 0 &&
-        !isLoading
-      "
-      :model-value="currentPage"
-      @update:model-value="changePage"
-      :total-page="totalPages"
-      :initial-rows-per-page="currentRowsPerPage"
-      @rows-per-page-change="changeRowsPerPage"
-    />
-
-    <div
-      v-else-if="!isLoading"
-      class="q-pa-xl flex flex-center column text-grey-7 text-center"
-      style="min-height: 200px"
-    >
-      <q-icon name="info" size="48px" class="q-mb-md" />
-      <div class="text-h6">Sin datos disponibles</div>
-      <div class="text-subtitle2">
-        No se encontraron residencias para mostrar
       </div>
     </div>
+
+    <!-- Estado Vacío -->
+    <div v-else class="empty-state-wrapper q-pa-xl text-center">
+      <div class="empty-icon-box q-mx-auto flex flex-center q-mb-md">
+        <q-icon name="domain_disabled" size="36px" color="primary" />
+      </div>
+      <div class="text-h6 text-weight-bold text-grey-9 q-mb-xs">
+        No se encontraron residencias
+      </div>
+      <div class="text-body2 text-grey-6 q-mb-md max-width-text q-mx-auto">
+        {{ searchQuery
+          ? `No existen sedes que coincidan con "${searchQuery}".`
+          : 'Aún no hay residencias registradas en Crozier Clinical OS.' }}
+      </div>
+      <q-btn
+        v-if="searchQuery"
+        outline
+        color="primary"
+        no-caps
+        icon="filter_alt_off"
+        label="Limpiar Búsqueda"
+        @click="onSearchClear"
+      />
+    </div>
+
+    <!-- Pie de Paginación -->
+    <div class="pagination-footer q-px-md q-py-sm row items-center justify-between">
+      <div class="text-caption text-grey-7">
+        Mostrando <span class="text-weight-bold text-grey-9">{{ residencesList.length }}</span> residencias
+      </div>
+      <pagination-controls
+        v-if="residencesList.length > 0"
+        :model-value="currentPage"
+        @update:model-value="changePage"
+        :total-page="totalPages"
+        :initial-rows-per-page="currentRowsPerPage"
+        @rows-per-page-change="changeRowsPerPage"
+      />
+    </div>
+
+    <!-- Detalle de Residencia -->
+    <residence-details-dialog
+      v-model="detailsDialog"
+      :residence="selectedResidence"
+      @owner-created="refreshResidence"
+    />
+
+    <!-- Edición de Residencia -->
+    <new-residence
+      title="Editar Residencia en Crozier"
+      v-model:dialogVisible="dialogVisible"
+      is-edit
+      :residence-edit="selectedResidence"
+      @submitted="handleResidenceUpdate"
+    />
+
+    <!-- Confirmación de Eliminación -->
+    <q-dialog v-model="deleteDialogVisible" persistent>
+      <q-card class="delete-dialog-card">
+        <q-card-section class="row items-center q-pb-none">
+          <div class="delete-icon-box bg-red-1 text-negative flex flex-center q-mr-md">
+            <q-icon name="warning_amber" size="24px" />
+          </div>
+          <div>
+            <div class="text-subtitle1 text-weight-bold text-grey-9">
+              Eliminar Residencia
+            </div>
+            <div class="text-caption text-grey-6">
+              Acción administrativa permanente
+            </div>
+          </div>
+        </q-card-section>
+
+        <q-card-section class="q-pt-md">
+          <p class="text-body2 text-grey-8 q-mb-xs">
+            ¿Está seguro de eliminar la sede <strong>{{ residenceToDelete?.name }}</strong>?
+          </p>
+          <p class="text-caption text-grey-6">
+            Esta acción puede afectar a los usuarios, residentes y registros clínicos asociados a esta residencia.
+          </p>
+        </q-card-section>
+
+        <q-card-actions align="right" class="q-px-md q-pb-md">
+          <q-btn flat no-caps label="Cancelar" color="grey-7" v-close-popup />
+          <q-btn
+            unelevated
+            no-caps
+            label="Eliminar Sede"
+            color="negative"
+            icon="delete"
+            :loading="isDeleting"
+            @click="executeDelete"
+          />
+        </q-card-actions>
+      </q-card>
+    </q-dialog>
   </div>
-
-  <residence-details-dialog
-    v-model="detailsDialog"
-    :residence="selectedResidence"
-    @owner-created="refreshResidence"
-  />
-
-  <new-residence
-    title="Editar residencia"
-    v-model:dialogVisible="dialogVisible"
-    is-edit
-    :residence-edit="selectedResidence"
-    @submitted="handleResidenceUpdate"
-  />
 </template>
 
 <script lang="ts">
 import { computed, defineComponent, onMounted, ref } from 'vue';
-import { date, Notify, useQuasar } from 'quasar';
+import { Notify } from 'quasar';
 
 import pinia from 'src/stores';
 import PaginationControls from 'pages/private/components/PaginationControls.vue';
 import { useResidenceStore } from 'stores/residence';
 import NewResidence from 'pages/private/ResidencesPage/components/NewResidence.vue';
-import {
-  Company,
-  NewCompany,
-} from 'src/interfaces/companies/companies.interfaces';
+import { NewCompany } from 'src/interfaces/companies/companies.interfaces';
 import ResidenceDetailsDialog from 'pages/private/ResidencesPage/components/ResidenceDetailsDialog.vue';
 
 export default defineComponent({
@@ -174,10 +281,18 @@ export default defineComponent({
 
   setup() {
     const residenceStore = useResidenceStore(pinia());
-    const filter = ref('');
+    const searchQuery = ref('');
     const isLoading = ref(false);
-    const $q = useQuasar();
+    const isDeleting = ref(false);
     const dialogVisible = ref(false);
+    const detailsDialog = ref(false);
+    const deleteDialogVisible = ref(false);
+    const selectedResidence = ref<any>(null);
+    const residenceToDelete = ref<any>(null);
+
+    const residencesList = computed(() => residenceStore.residences || []);
+    const currentRowsPerPage = computed(() => residenceStore.limit);
+    const totalPages = computed(() => residenceStore.totalPage || 1);
 
     const currentPage = computed({
       get: () => {
@@ -185,24 +300,31 @@ export default defineComponent({
         const limit = residenceStore.limit || 10;
         return Math.floor(offset / limit) + 1;
       },
-      set: (val) => {
+      set: (val: number) => {
         changePage(val);
-      },
+      }
     });
-
-    const currentRowsPerPage = computed(() => residenceStore.limit);
-
-    const totalPages = computed(() => residenceStore.totalPage || 0);
 
     const refreshData = async () => {
       try {
         isLoading.value = true;
-        await residenceStore.getResidencesPagination();
+        await residenceStore.getResidencesPagination({ search: searchQuery.value });
       } catch (e) {
-        console.error(e);
+        console.error('Error al cargar residencias:', e);
       } finally {
         isLoading.value = false;
       }
+    };
+
+    const onSearchChange = async () => {
+      residenceStore.$patch({ offset: 0 });
+      await refreshData();
+    };
+
+    const onSearchClear = async () => {
+      searchQuery.value = '';
+      residenceStore.$patch({ offset: 0 });
+      await refreshData();
     };
 
     const changePage = async (newPage: number) => {
@@ -212,114 +334,86 @@ export default defineComponent({
     };
 
     const changeRowsPerPage = async (newLimit: number) => {
-      residenceStore.$patch({
-        limit: newLimit,
-        offset: 0,
-      });
+      residenceStore.$patch({ limit: newLimit, offset: 0 });
       await refreshData();
     };
-    const filteredResidences = computed(() => residenceStore.residences ?? []);
-
-    const getFullName = (row: any) => {
-      return `${row.firstName} ${row.secondName || ''} ${row.firstSurname} ${
-        row.secondSurname || ''
-      }`
-        .trim()
-        .replace(/\s+/g, ' ');
-    };
-
-    const formatDate = (dateString: any) =>
-      date.formatDate(dateString, 'DD/MM/YYYY');
-
-    const getActiveRoles = (rolesObj: any) => {
-      if (!rolesObj) return [];
-      return Object.keys(rolesObj).filter((key) => rolesObj[key] === true);
-    };
-
-    const detailsDialog = ref(false);
-
-    const selectedResidence = ref<any>(null);
-
-    const activeTab = ref('residents');
 
     const openResidenceDetails = async (residence: any) => {
       await residenceStore.getResidence(residence.companyId);
-      selectedResidence.value = residenceStore.residence;
+      selectedResidence.value = residenceStore.residence || residence;
       detailsDialog.value = true;
     };
 
     const refreshResidence = async () => {
+      if (!selectedResidence.value?.companyId) return;
       await residenceStore.getResidence(selectedResidence.value.companyId);
       selectedResidence.value = residenceStore.residence;
     };
 
-    const openDialogEdit = async (residence: Company) => {
+    const openDialogEdit = async (residence: any) => {
       await residenceStore.getResidence(residence.companyId);
-      selectedResidence.value = residenceStore.residence;
+      selectedResidence.value = residenceStore.residence || { ...residence };
       dialogVisible.value = true;
     };
 
-    const openDialogDelete = (residence: any) => {
-      $q.dialog({
-        title: 'Confirmar Eliminación',
-        message: `¿Estás seguro de que deseas eliminar la residencia <strong>${residence.name}</strong>?<br><br><span class="text-caption text-grey-8">Esta acción no se puede deshacer y podría afectar a los usuarios asociados.</span>`,
-        html: true,
-        ok: {
-          label: 'Eliminar',
-          color: 'negative',
-          unelevated: true,
-          icon: 'delete',
-        },
-        cancel: {
-          label: 'Cancelar',
-          color: 'grey-8',
-          flat: true,
-        },
-        persistent: true,
-      }).onOk(async () => {
-        try {
-          const response = await residenceStore.deleteResidence(
-            residence.companyId
-          );
-
-          if (response) {
-            $q.notify({
-              type: 'positive',
-              message: `La residencia ${residence.name} fue eliminada con éxito.`,
-              position: 'top-right',
-            });
-            await residenceStore.getResidences();
-          }
-        } catch (error) {
-          $q.notify({
-            type: 'negative',
-            message: 'Ocurrió un error al intentar eliminar la residencia.',
-            position: 'top-right',
-          });
-        }
-      });
+    const confirmDelete = (residence: any) => {
+      residenceToDelete.value = residence;
+      deleteDialogVisible.value = true;
     };
 
-    const handleResidenceUpdate = async (
-      editCompany: NewCompany,
-      closeDialog: () => void
-    ) => {
-      const response = await residenceStore.updateResidence({
-        ...editCompany,
-        city: editCompany.commune,
-      });
-
-      if (response) {
-        closeDialog();
+    const executeDelete = async () => {
+      if (!residenceToDelete.value?.companyId) return;
+      try {
+        isDeleting.value = true;
+        await residenceStore.deleteResidence(residenceToDelete.value.companyId);
 
         Notify.create({
           type: 'positive',
-          message: 'Residencia editada con éxito',
-          position: 'top-right',
-          timeout: 3000,
+          message: `La residencia ${residenceToDelete.value.name} fue eliminada correctamente`,
+          position: 'top',
+          icon: 'check_circle'
         });
 
-        await residenceStore.getResidences();
+        deleteDialogVisible.value = false;
+        residenceToDelete.value = null;
+        await refreshData();
+      } catch (err: any) {
+        Notify.create({
+          type: 'negative',
+          message: err?.response?.data?.message || 'No fue posible eliminar la residencia',
+          position: 'top',
+          icon: 'error_outline'
+        });
+      } finally {
+        isDeleting.value = false;
+      }
+    };
+
+    const handleResidenceUpdate = async (editCompany: NewCompany, closeDialog: () => void) => {
+      try {
+        const response = await residenceStore.updateResidence({
+          ...editCompany,
+          city: editCompany.commune
+        });
+
+        if (response) {
+          closeDialog();
+          Notify.create({
+            type: 'positive',
+            message: 'Residencia actualizada exitosamente en Crozier',
+            position: 'top',
+            icon: 'check_circle',
+            timeout: 3000
+          });
+          await refreshData();
+        }
+      } catch (err: any) {
+        Notify.create({
+          type: 'negative',
+          message: err?.response?.data?.message || 'No fue posible actualizar la residencia',
+          position: 'top',
+          icon: 'error_outline'
+        });
       }
     };
 
@@ -328,39 +422,213 @@ export default defineComponent({
     });
 
     return {
-      filter,
-      filteredResidences,
+      searchQuery,
+      residencesList,
       isLoading,
+      isDeleting,
       currentPage,
       currentRowsPerPage,
       totalPages,
-      residenceStore,
-      activeTab,
-      detailsDialog,
-      selectedResidence,
       dialogVisible,
+      detailsDialog,
+      deleteDialogVisible,
+      selectedResidence,
+      residenceToDelete,
 
-      refreshResidence,
-      openResidenceDetails,
+      refreshData,
+      onSearchChange,
+      onSearchClear,
       changePage,
       changeRowsPerPage,
-      getFullName,
-      formatDate,
-      getActiveRoles,
-      handleResidenceUpdate,
+      openResidenceDetails,
+      refreshResidence,
       openDialogEdit,
-      openDialogDelete,
+      confirmDelete,
+      executeDelete,
+      handleResidenceUpdate
     };
-  },
+  }
 });
 </script>
 
-<style scoped>
-.residence-card {
-  transition: transform 0.2s ease, box-shadow 0.2s ease;
+<style scoped lang="scss">
+.residences-component-container {
+  background: #ffffff;
 }
-.residence-card:hover {
-  transform: translateY(-5px);
-  box-shadow: 0 8px 15px rgba(0, 0, 0, 0.15);
+
+.toolbar-wrapper {
+  background: #ffffff;
+}
+
+.search-input {
+  width: 290px;
+  max-width: 100%;
+
+  :deep(.q-field__control) {
+    border-radius: 10px;
+    background: #f8fafc;
+    height: 38px;
+    font-size: 13px;
+  }
+}
+
+.refresh-btn {
+  background: #f1f5f9;
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+
+  &:hover {
+    background: #e2e8f0;
+  }
+}
+
+.header-divider,
+.card-divider {
+  background-color: #f1f5f9;
+}
+
+.residence-card {
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-left: 4px solid #347ab6;
+  border-radius: 14px;
+  overflow: hidden;
+  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+
+  &:hover {
+    border-color: #cbd5e1;
+    border-left-color: #1e40af;
+    box-shadow: 0 8px 20px rgba(15, 23, 42, 0.06);
+    transform: translateY(-2px);
+  }
+}
+
+.residence-card-banner {
+  background: #ffffff;
+}
+
+.residence-avatar {
+  width: 44px;
+  height: 44px;
+  min-width: 44px;
+  border-radius: 11px;
+  background: linear-gradient(135deg, #347ab6 0%, #1e40af 100%);
+  box-shadow: 0 3px 10px rgba(52, 122, 182, 0.25);
+}
+
+.residence-card-body {
+  background: #fafcff;
+  flex: 1;
+}
+
+.residence-card-footer {
+  background: #ffffff;
+}
+
+.font-mono {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+}
+
+.status-indicator {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 11.5px;
+  font-weight: 600;
+  padding: 2px 8px;
+  border-radius: 12px;
+  background: #f0fdf4;
+  color: #15803d;
+
+  .status-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background-color: #22c55e;
+    box-shadow: 0 0 0 2px rgba(34, 197, 94, 0.25);
+  }
+}
+
+.metric-chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 8px;
+  border-radius: 6px;
+  font-size: 11.5px;
+  font-weight: 600;
+}
+
+.chip-clinical {
+  background: #ecfdf5;
+  color: #047857;
+  border: 1px solid #a7f3d0;
+}
+
+.chip-indigo {
+  background: #eef2ff;
+  color: #4338ca;
+  border: 1px solid #c7d2fe;
+}
+
+.chip-blue {
+  background: #eff6ff;
+  color: #1d4ed8;
+  border: 1px solid #bfdbfe;
+}
+
+.action-btn {
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+}
+
+.action-btn-edit:hover {
+  background: #eff6ff;
+}
+
+.action-btn-delete:hover {
+  background: #fef2f2;
+}
+
+.empty-state-wrapper {
+  background: #ffffff;
+}
+
+.empty-icon-box {
+  width: 64px;
+  height: 64px;
+  border-radius: 16px;
+  background: #eff6ff;
+}
+
+.max-width-text {
+  max-width: 400px;
+}
+
+.pagination-footer {
+  border-top: 1px solid #f1f5f9;
+  background: #ffffff;
+}
+
+.delete-dialog-card {
+  width: 450px;
+  max-width: 90vw;
+  border-radius: 16px;
+}
+
+.delete-icon-box {
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+}
+
+.skeleton-card {
+  border: 1px solid #e2e8f0;
+  border-radius: 14px;
+  background: #ffffff;
 }
 </style>

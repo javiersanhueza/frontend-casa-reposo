@@ -55,7 +55,7 @@ const routes: RouteRecordRaw[] = [
         name: 'ResidentPage',
         meta: {
           isProtectedRoute: true,
-          allowedRoles: ['admin', 'superUser', 'profesional', 'apoderado']
+          allowedRoles: ['SUPERUSER', 'ADMIN', 'PROFESIONAL', 'APODERADO']
         }
       },
       {
@@ -106,7 +106,7 @@ const routes: RouteRecordRaw[] = [
         name: 'UsersPage',
         meta: {
           isProtectedRoute: true,
-          allowedRoles: ['superUser', 'admin']
+          allowedRoles: ['SUPERUSER', 'ADMIN']
         }
       },
       {
@@ -115,7 +115,7 @@ const routes: RouteRecordRaw[] = [
         name: 'ResidencesPage',
         meta: {
           isProtectedRoute: true,
-          allowedRoles: ['superUser']
+          allowedRoles: ['SUPERUSER']
         }
       }
     ]

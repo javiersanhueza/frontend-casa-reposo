@@ -4,6 +4,13 @@ import { AxiosResponse } from 'axios';
 import apiClient from 'src/plugins/axios';
 import { Company, NewCompany } from 'src/interfaces/companies/companies.interfaces';
 
+export interface ResidenceTotals {
+  residences: number;
+  residents: number;
+  employees: number;
+  admins: number;
+}
+
 interface ResidenceState {
   residences: Company[] | null;
   residence: Company | null;
@@ -11,7 +18,9 @@ interface ResidenceState {
   offset: number;
   order: string;
   orderBy: string;
-  totalPage: number | null
+  totalPage: number | null;
+  searchFilter: string;
+  totals: ResidenceTotals;
 }
 
 export const useResidenceStore = defineStore('residence', {
@@ -22,50 +31,66 @@ export const useResidenceStore = defineStore('residence', {
     offset: 0,
     order: 'ASC',
     orderBy: 'rut',
-    totalPage: null
+    totalPage: null,
+    searchFilter: '',
+    totals: {
+      residences: 0,
+      residents: 0,
+      employees: 0,
+      admins: 0
+    }
   }),
 
   actions: {
-    async getResidencesPagination() {
+    async getResidencesPagination(params?: { search?: string }) {
       try {
-        this.residences = [];
-        const response: AxiosResponse<{ data: { count: number, rows: Company[] }, statusCode: number, send: string }> = await apiClient.post(
+        if (params?.search !== undefined) {
+          this.searchFilter = params.search;
+        }
+
+        const response: AxiosResponse<{
+          data: {
+            count: number;
+            rows: Company[];
+            totals?: ResidenceTotals;
+          };
+          statusCode: number;
+          send: string;
+        }> = await apiClient.post(
           '/companies/pagination',
           {
             limit: this.limit,
             offset: this.offset,
             order: this.order,
-            orderBy: this.orderBy
+            orderBy: this.orderBy,
+            search: this.searchFilter
           }
         );
 
         const count = response.data.data.count;
         this.residences = response.data.data.rows;
         this.totalPage = count / this.limit < 1 ? 1 : Math.ceil(count / this.limit);
+
+        if (response.data.data.totals) {
+          this.totals = response.data.data.totals;
+        }
       } catch (error) {
-        console.log('Error en getUsersPagination', error);
+        console.log('Error en getResidencesPagination', error);
       }
     },
 
     async getResidences() {
-      try {
-        const response: AxiosResponse<{ data: Company[], statusCode: number, send: string }> = await apiClient.get(
-          '/companies'
-        );
-
-        this.residences = response.data.data;
-      } catch (error) {
-        console.log('Error en getResidences', error);
-      }
+      await this.getResidencesPagination();
     },
 
     async getResidence(companyId: number) {
       try {
-        const response: AxiosResponse<{ data: Company, statusCode: number, send: string }> = await apiClient.get(
+        const response: AxiosResponse<{ data: Company; statusCode: number; send: string }> = await apiClient.get(
           `/companies/${companyId}`,
         );
 
         this.residence = response.data.data;
+        return response.data.data;
       } catch (error) {
         console.log('Error en getResidence', error);
       }
@@ -73,51 +98,63 @@ export const useResidenceStore = defineStore('residence', {
 
     async createResidence(newCompany: NewCompany) {
       try {
-        const response: AxiosResponse = await apiClient.post<{ data: { data: number; send: string; statusCode: number } }>(
+        const response: AxiosResponse = await apiClient.post(
           '/companies',
-          newCompany
+          {
+            ...newCompany,
+            companyName: newCompany.name,
+            companyRut: newCompany.rut
+          }
         );
 
-        if (response.data.statusCode === 201) {
+        if (response.data?.statusCode === 201 || response.status === 201) {
           return response.data;
         }
         return response;
       } catch (error) {
-        console.log('Error en createResidence', error);
+        console.error('Error en createResidence', error);
+        throw error;
       }
     },
 
     async updateResidence(companyEdit: NewCompany) {
       try {
-        const response: AxiosResponse = await apiClient.put<{ data: { data: number; send: string; statusCode: number } }>(
-          `/companies/update/data/${companyEdit.companyId}`,
-          companyEdit
+        const targetId = companyEdit.companyId;
+        const response: AxiosResponse = await apiClient.put(
+          `/companies/${targetId}`,
+          {
+            ...companyEdit,
+            companyName: companyEdit.name,
+            companyRut: companyEdit.rut
+          }
         );
 
-        if (response.data.statusCode === 201) {
+        if (response.data?.statusCode === 200 || response.data?.statusCode === 201 || response.status === 200) {
           return response.data;
         }
+        return response;
       } catch (error) {
-        console.log('Error en createResidence', error);
+        console.error('Error en updateResidence', error);
+        throw error;
       }
     },
 
     async deleteResidence(residenceId: number) {
       try {
-        const response: AxiosResponse = await apiClient.delete<{ data: { data: number; send: string; statusCode: number } }>(
+        const response: AxiosResponse = await apiClient.delete(
           `/companies/${residenceId}`
         );
 
         return response.data;
       } catch (error) {
-        console.log('Error en deleteResidence', error);
-
+        console.error('Error en deleteResidence', error);
+        throw error;
       }
     },
 
     async companyOwner(body: any) {
       try {
-        const response: AxiosResponse = await apiClient.post<{ data: { data: number; send: string; statusCode: number } }>(
+        const response: AxiosResponse = await apiClient.post(
           '/company-owners',
           body
         );
@@ -133,7 +170,7 @@ export const useResidenceStore = defineStore('residence', {
 
     async companyEmployee(body: any) {
       try {
-        const response: AxiosResponse = await apiClient.post<{ data: { data: number; send: string; statusCode: number } }>(
+        const response: AxiosResponse = await apiClient.post(
           '/company-employees',
           body
         );
@@ -149,7 +186,7 @@ export const useResidenceStore = defineStore('residence', {
 
     async deleteCompanyEmployee(id: number) {
       try {
-        const response: AxiosResponse = await apiClient.delete<{ data: { data: number; send: string; statusCode: number } }>(
+        const response: AxiosResponse = await apiClient.delete(
           `/company-employees/${id}`
         );
 
@@ -162,4 +199,4 @@ export const useResidenceStore = defineStore('residence', {
       }
     }
   }
-})
+});
