@@ -67,8 +67,8 @@ export default {
     });
 
     watch(rowsPerPage, (val) => {
-      page.value = 1;+
-        emit('rows-per-page-change', val);
+      page.value = 1;
+      emit('rows-per-page-change', val);
     });
 
     const onPageChange = val => {

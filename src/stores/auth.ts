@@ -33,12 +33,16 @@ export const useAuthStore = defineStore('auth', {
         );
 
         if (response.data.statusCode === 200) {
+          const rawUser = (response.data as any).user || (response.data as any).data?.user;
           const user = {
+            id: rawUser?.id,
+            name: rawUser?.name,
+            role: rawUser?.role || 'PROFESIONAL',
             firstName: response.data.data.firstName,
             firstSurname: response.data.data.firstSurname,
             photo: response.data.data.photo,
             roles: response.data.data.roles
-          }
+          };
 
           localStorage.setItem('token', response.data.data.token);
           localStorage.setItem('user', JSON.stringify(user));

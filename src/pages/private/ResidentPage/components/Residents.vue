@@ -59,12 +59,13 @@
             </q-card-section>
 
             <!-- Información del residente -->
-            <q-card-section class="col">
-              <div class="text-h6 text-primary">
+            <q-card-section class="col cursor-pointer" @click="router.push({ name: 'ClinicalHistoryPage', params: { idResident: props.row.id } })">
+              <div class="text-h6 text-primary flex items-center">
                 {{ props.row.name }} {{ props.row.paternalSurname }} {{ props.row.maternalSurname }}
+                <q-icon name="folder_open" class="q-ml-sm text-grey-6" size="20px" />
               </div>
-              <div class="text-caption text-grey-7">
-                <strong>RUT:</strong>
+              <div class="text-caption text-grey-8">
+                <strong>RUT:</strong> {{ props.row.rut }}
               </div>
               <div class="text-caption text-grey-7">
                 <strong>Fecha de nacimiento:</strong> {{ formatDate(props.row.birthDate) }}
@@ -92,9 +93,14 @@
             <!-- Acciones -->
             <q-separator vertical />
             <q-card-actions vertical class="justify-around">
+              <q-btn flat round icon="folder_shared" color="primary" @click="router.push({ name: 'ClinicalHistoryPage', params: { idResident: props.row.id } })">
+                <q-tooltip anchor="top middle" self="top middle">
+                  Abrir Ficha Clínica
+                </q-tooltip>
+              </q-btn>
               <q-btn flat round icon="preview" color="secondary" @click="previewResident(props.row)">
                 <q-tooltip v-if="screen.gt.sm" anchor="top middle" self="top middle">
-                  Ver residente
+                  Vista rápida
                 </q-tooltip>
               </q-btn>
               <q-btn dense round flat color="secondary" icon="more_vert">
@@ -161,12 +167,12 @@
               </div>
 
               <!-- Información del residente -->
-              <div class="column q-gutter-xs text-center">
+              <div class="column q-gutter-xs text-center cursor-pointer" @click="router.push({ name: 'ClinicalHistoryPage', params: { idResident: props.row.id } })">
                 <div class="text-h6 text-primary text-center">
                   {{ props.row.name }} {{ props.row.paternalSurname }} {{ props.row.maternalSurname }}
                 </div>
-                <div class="text-caption text-grey-7">
-                  <strong>RUT:</strong>
+                <div class="text-caption text-grey-8">
+                  <strong>RUT:</strong> {{ props.row.rut }}
                 </div>
                 <div class="text-caption text-grey-7">
                   <strong>Fecha de nacimiento:</strong> {{ formatDate(props.row.birthDate) }}

@@ -77,7 +77,11 @@ module.exports = configure(function (/* ctx */) {
       // polyfillModulePreload: true,
       // distDir
 
-      // extendViteConf (viteConf) {},
+      extendViteConf (viteConf) {
+        viteConf.server = viteConf.server || {};
+        viteConf.server.fs = viteConf.server.fs || {};
+        viteConf.server.fs.allow = [resolve(__dirname)];
+      },
       // viteVuePluginOptions: {},
 
       vitePlugins: [

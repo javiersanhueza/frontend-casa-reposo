@@ -25,4 +25,8 @@ export interface NewResident {
     address?: string;
   },
   photo?: string | null | undefined;
+  retirementDate?: string | Date | null;
+  educationalLevel?: string | null;
+  familyGroup?: string | null;
+  healthInsurance?: string | null;
 }

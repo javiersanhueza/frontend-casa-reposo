@@ -14,6 +14,10 @@ export const useFileAttachmentStore = defineStore('fileAttachment', {
     files: []
   }),
 
+  getters: {
+    fileAttachments: (state: any) => state.files || []
+  },
+
   actions: {
     async uploadFile(file: any): Promise<any> {
       try {
@@ -38,9 +42,24 @@ export const useFileAttachmentStore = defineStore('fileAttachment', {
         );
 
         this.files = response.data.attachments;
-
+        return this.files;
       } catch (error) {
-        console.log('Error en uploadFile', error);
+        console.log('Error en getFiles', error);
+      }
+    },
+
+    async getFilesForResident(residentId: number, category?: string): Promise<any> {
+      try {
+        const query = category ? `&category=${category}` : '';
+        const response: AxiosResponse = await apiClient.get(
+          `/${process.env.CONTEXT_API_PRIVATE}/file-attachment?residentId=${residentId}${query}`,
+        );
+
+        this.files = response.data.attachments || [];
+        return this.files;
+      } catch (error) {
+        console.log('Error en getFilesForResident', error);
+        return [];
       }
     },
 

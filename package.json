@@ -1,10 +1,11 @@
 {
   "name": "frontend",
   "version": "0.0.1",
-  "description": "dashboard",
-  "productName": "Casa reposo app",
+  "description": "Crozier - Plataforma de Gestión Clínica ELEAM",
+  "productName": "Crozier - ELEAM Clinical OS",
   "author": "Javier Sanhueza Mejías <javier.sanhueza.mejias@gmail.com>",
   "private": true,
+  "workspaces": [],
   "scripts": {
     "dev": "cross-env ENV=dev quasar dev",
     "build": "cross-env ENV=prod quasar build",

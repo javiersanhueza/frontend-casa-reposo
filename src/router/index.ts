@@ -38,9 +38,12 @@ export default route(function (/* { store, ssrContext } */) {
       return next({ name: 'Home' });
     }
 
-    if (allowedRoles && user && user.roles) {
-      const hasPermission = allowedRoles.some((roleKey) => {
-        return user.roles[roleKey as keyof UserRoles] === true;
+    if (allowedRoles && user) {
+      const userRole = (user.role || '').toUpperCase();
+      const hasPermission = userRole === 'SUPERUSER' || allowedRoles.some((roleKey) => {
+        if (roleKey.toUpperCase() === userRole) return true;
+        if (roleKey.toLowerCase() === 'superuser' && userRole === 'SUPERUSER') return true;
+        return user.roles && user.roles[roleKey as keyof UserRoles] === true;
       });
 
       if (!hasPermission) {

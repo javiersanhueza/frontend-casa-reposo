@@ -3,6 +3,14 @@ import { AxiosResponse } from 'axios';
 import apiClient from 'src/plugins/axios';
 import { CreateUserPayload, User } from 'src/interfaces/users.interface';
 
+export interface UserCounts {
+  total: number;
+  superUser: number;
+  admin: number;
+  clinical: number;
+  family: number;
+}
+
 interface UserState {
   users: User[] | null;
   profile: any;
@@ -10,7 +18,10 @@ interface UserState {
   offset: number;
   order: string;
   orderBy: string;
-  totalPage: number | null
+  totalPage: number | null;
+  counts: UserCounts;
+  activeRoleFilter: string;
+  searchFilter: string;
 }
 
 export const useUserStore = defineStore('user', {
@@ -21,26 +32,68 @@ export const useUserStore = defineStore('user', {
     offset: 0,
     order: 'ASC',
     orderBy: 'run',
-    totalPage: null
+    totalPage: null,
+    activeRoleFilter: 'ALL',
+    searchFilter: '',
+    counts: {
+      total: 0,
+      superUser: 0,
+      admin: 0,
+      clinical: 0,
+      family: 0
+    }
   }),
 
   actions: {
-    async getUsersPagination() {
+    async getUsersPagination(params?: { search?: string; role?: string }) {
       try {
+        if (params?.search !== undefined) {
+          this.searchFilter = params.search;
+        }
+        if (params?.role !== undefined) {
+          this.activeRoleFilter = params.role;
+        }
+
         this.users = [];
-        const response: AxiosResponse<{ data: { count: number, rows: User[] }, statusCode: number, send: string }> = await apiClient.post(
+        const response: AxiosResponse<{
+          data: {
+            count: number;
+            rows: User[];
+            counts?: UserCounts;
+          };
+          statusCode: number;
+          send: string;
+        }> = await apiClient.post(
           '/users/pagination',
           {
             limit: this.limit,
             offset: this.offset,
             order: this.order,
-            orderBy: this.orderBy
+            orderBy: this.orderBy,
+            search: this.searchFilter,
+            role: this.activeRoleFilter
           }
         );
 
         const count = response.data.data.count;
         this.users = response.data.data.rows;
         this.totalPage = count / this.limit < 1 ? 1 : Math.ceil(count / this.limit);
+
+        if (response.data.data.counts) {
+          this.counts = response.data.data.counts;
+        } else if (!this.activeRoleFilter || this.activeRoleFilter === 'ALL') {
+          const rows = response.data.data.rows || [];
+          this.counts = {
+            total: count,
+            superUser: rows.filter((u: any) => (u.role || '').toUpperCase() === 'SUPERUSER').length,
+            admin: rows.filter((u: any) => (u.role || '').toUpperCase() === 'ADMIN').length,
+            clinical: rows.filter((u: any) => {
+              const r = (u.role || '').toUpperCase();
+              return r === 'PROFESIONAL' || r === 'TENS' || r === 'DT';
+            }).length,
+            family: rows.filter((u: any) => (u.role || '').toUpperCase() === 'APODERADO').length
+          };
+        }
       } catch (error) {
         console.log('Error en getUsersPagination', error);
       }
@@ -55,6 +108,20 @@ export const useUserStore = defineStore('user', {
         console.log(response);
       } catch (error) {
         console.log('Error en getUsers', error);
+      }
+    },
+
+    async createUser(newUser: CreateUserPayload) {
+      try {
+        const response: AxiosResponse = await apiClient.post(
+          '/users',
+          newUser
+        );
+
+        return response.data;
+      } catch (error) {
+        console.error('Error en createUser', error);
+        throw error;
       }
     },
 
@@ -83,6 +150,31 @@ export const useUserStore = defineStore('user', {
         return response;
       } catch (error) {
         console.log('Error en createAdminUser', error);
+      }
+    },
+
+    async updateUser(id: number, payload: any) {
+      try {
+        const response: AxiosResponse = await apiClient.put(
+          `/users/${id}`,
+          payload
+        );
+        return response.data;
+      } catch (error) {
+        console.error('Error en updateUser', error);
+        throw error;
+      }
+    },
+
+    async deleteUser(id: number) {
+      try {
+        const response: AxiosResponse = await apiClient.delete(
+          `/users/${id}`
+        );
+        return response.data;
+      } catch (error) {
+        console.error('Error en deleteUser', error);
+        throw error;
       }
     },
 
