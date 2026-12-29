@@ -4,30 +4,12 @@
     <div class="toolbar-wrapper q-pa-md">
       <div class="row items-center justify-between q-col-gutter-sm">
         <div class="col-12 col-sm-auto">
-          <div class="row items-center q-gutter-sm">
-            <div class="text-subtitle2 text-weight-bold text-grey-9 row items-center">
-              <q-icon name="domain" size="18px" color="primary" class="q-mr-xs" />
-              Directorio de Establecimientos
-              <q-badge color="blue-1" text-color="primary" rounded class="q-ml-sm text-weight-bolder">
-                {{ residencesList.length }}
-              </q-badge>
-            </div>
-
-            <div v-if="activeOrgId" class="org-filter-chip row items-center no-wrap">
-              <q-icon name="corporate_fare" size="15px" class="q-mr-xs" />
-              <span>{{ activeOrgName || `Empresa #${activeOrgId}` }}</span>
-              <q-btn
-                flat
-                dense
-                no-caps
-                size="sm"
-                color="indigo-9"
-                label="Ver todas"
-                icon="close"
-                class="q-ml-sm ver-todas-btn"
-                @click="clearOrgFilter"
-              />
-            </div>
+          <div class="text-subtitle2 text-weight-bold text-grey-9 row items-center">
+            <q-icon name="domain" size="18px" color="primary" class="q-mr-xs" />
+            Directorio de Establecimientos
+            <q-badge color="blue-1" text-color="primary" rounded class="q-ml-sm text-weight-bolder">
+              {{ residencesList.length }}
+            </q-badge>
           </div>
         </div>
 
@@ -350,10 +332,6 @@ export default defineComponent({
       const parsed = q ? Number(q) : NaN;
       return Number.isFinite(parsed) && parsed > 0 ? parsed : null;
     });
-
-    const activeOrgName = computed(() => {
-      return typeof route.query.orgName === 'string' ? route.query.orgName : '';
-    });
     const isLoading = ref(false);
     const isDeleting = ref(false);
     const dialogVisible = ref(false);
@@ -527,9 +505,7 @@ export default defineComponent({
       isSuperUser,
       organizationOptions,
       activeOrgId,
-      activeOrgName,
       onOrgFilterChange,
-      clearOrgFilter,
       residencesList,
       isLoading,
       isDeleting,
@@ -565,23 +541,6 @@ export default defineComponent({
 
 .toolbar-wrapper {
   background: #ffffff;
-}
-
-.org-filter-chip {
-  padding: 3px 10px;
-  border-radius: 999px;
-  font-size: 12px;
-  font-weight: 600;
-  color: #3730a3;
-  background: #eef2ff;
-  border: 1px solid #c7d2fe;
-}
-
-.ver-todas-btn {
-  font-size: 11.5px;
-  font-weight: 700;
-  padding: 0 6px;
-  border-radius: 999px;
 }
 
 .org-select {
