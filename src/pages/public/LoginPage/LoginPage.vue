@@ -19,7 +19,7 @@
               <span class="status-dot-core"></span>
             </span>
             <span class="text-caption text-weight-bold text-white letter-spacing-1">
-              ECOSISTEMA CROZIER • RED ASISTENCIAL ACTIVA
+              ECOSISTEMA CROZIER • SISTEMA CLÍNICO EN LÍNEA
             </span>
           </div>
 

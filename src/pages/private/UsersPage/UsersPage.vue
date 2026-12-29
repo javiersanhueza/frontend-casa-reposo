@@ -11,7 +11,7 @@
             Usuarios & Credenciales de Acceso
           </div>
           <div class="text-caption text-grey-7 page-subtitle">
-            Administración centralizada de cuentas, roles y seguridad en Crozier Clinical OS
+            Administración centralizada de cuentas, roles y seguridad
           </div>
         </div>
       </div>
@@ -20,7 +20,7 @@
         unelevated
         color="primary"
         icon="person_add"
-        label="Registrar Usuario"
+        label="Registrar"
         no-caps
         class="text-weight-bold create-user-btn"
         @click="openCreateDialog"
@@ -98,7 +98,7 @@
 
     <!-- Modal de Creación / Edición de Usuario -->
     <new-user
-      :title="isEdit ? 'Actualizar Usuario en Crozier' : 'Registrar Usuario en Crozier'"
+      :title="isEdit ? 'Actualizar Usuario' : 'Registrar Usuario'"
       :is-edit="isEdit"
       :user-edit="selectedUser"
       v-model:dialogVisible="dialogVisible"
@@ -197,7 +197,7 @@ export default defineComponent({
 
           Notify.create({
             type: 'positive',
-            message: 'Usuario actualizado exitosamente en Crozier',
+            message: 'Usuario actualizado exitosamente',
             position: 'top',
             icon: 'check_circle',
             timeout: 3000
@@ -224,7 +224,7 @@ export default defineComponent({
 
             Notify.create({
               type: 'positive',
-              message: 'Usuario registrado exitosamente en Crozier',
+              message: 'Usuario registrado exitosamente',
               position: 'top',
               icon: 'check_circle',
               timeout: 3000

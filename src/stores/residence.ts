@@ -20,6 +20,7 @@ interface ResidenceState {
   orderBy: string;
   totalPage: number | null;
   searchFilter: string;
+  activeOrganizationId: number | null;
   totals: ResidenceTotals;
 }
 
@@ -33,6 +34,7 @@ export const useResidenceStore = defineStore('residence', {
     orderBy: 'rut',
     totalPage: null,
     searchFilter: '',
+    activeOrganizationId: null,
     totals: {
       residences: 0,
       residents: 0,
@@ -42,10 +44,13 @@ export const useResidenceStore = defineStore('residence', {
   }),
 
   actions: {
-    async getResidencesPagination(params?: { search?: string }) {
+    async getResidencesPagination(params?: { search?: string; organizationId?: number | null }) {
       try {
         if (params?.search !== undefined) {
           this.searchFilter = params.search;
+        }
+        if (params?.organizationId !== undefined) {
+          this.activeOrganizationId = params.organizationId;
         }
 
         const response: AxiosResponse<{
@@ -63,7 +68,8 @@ export const useResidenceStore = defineStore('residence', {
             offset: this.offset,
             order: this.order,
             orderBy: this.orderBy,
-            search: this.searchFilter
+            search: this.searchFilter,
+            ...(this.activeOrganizationId ? { organizationId: this.activeOrganizationId } : {})
           }
         );
 

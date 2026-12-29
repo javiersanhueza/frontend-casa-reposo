@@ -11,7 +11,7 @@
             Residencias & Sedes ELEAM
           </div>
           <div class="text-caption text-grey-7 page-subtitle">
-            Administración multi-sede de establecimientos, capacidad y responsables en Crozier Clinical OS
+            Administración multi-sede de establecimientos, capacidad y responsables
           </div>
         </div>
       </div>
@@ -20,7 +20,7 @@
         unelevated
         color="primary"
         icon="domain_add"
-        label="Registrar Residencia"
+        label="Registrar"
         no-caps
         class="text-weight-bold create-btn"
         @click="dialogVisible = true"
@@ -95,7 +95,7 @@
 
     <!-- Modal de Creación de Residencia -->
     <new-residence
-      title="Registrar Residencia en Crozier"
+      title="Registrar Residencia"
       v-model:dialogVisible="dialogVisible"
       @submitted="handleResidenceCreate"
     />
@@ -144,7 +144,7 @@ export default defineComponent({
 
           Notify.create({
             type: 'positive',
-            message: 'Residencia registrada exitosamente en Crozier',
+            message: 'Residencia registrada exitosamente',
             position: 'top',
             icon: 'check_circle',
             timeout: 3000

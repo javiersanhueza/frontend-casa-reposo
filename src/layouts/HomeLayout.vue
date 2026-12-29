@@ -38,7 +38,7 @@
             <span class="status-pulse-ring"></span>
             <span class="status-pulse-dot"></span>
           </span>
-          <span class="text-caption text-weight-medium text-blue-1">Red Asistencial Activa</span>
+          <span class="text-caption text-weight-medium text-blue-1">Sistema en línea</span>
         </div>
 
         <!-- Indicador de Sede / Alcance Multi-Residencia -->

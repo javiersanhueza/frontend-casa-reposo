@@ -12,7 +12,7 @@
               {{ isEdit ? 'Editar Empresa' : 'Registrar Nueva Empresa' }}
             </div>
             <div class="text-caption text-blue-2 header-subtitle">
-              {{ isEdit ? 'Actualización de datos corporativos en Crozier' : 'Alta de grupo residencial / razón social para agrupar múltiples sedes' }}
+              {{ isEdit ? 'Actualización de datos corporativos de la empresa' : 'Alta de grupo residencial / razón social para agrupar múltiples sedes' }}
             </div>
           </div>
         </div>
@@ -130,7 +130,7 @@
           <q-btn
             unelevated
             no-caps
-            :label="isEdit ? 'Actualizar Empresa' : 'Crear Empresa'"
+            :label="isEdit ? 'Actualizar' : 'Guardar'"
             icon="check_circle"
             type="submit"
             class="submit-btn q-px-lg text-weight-bold"

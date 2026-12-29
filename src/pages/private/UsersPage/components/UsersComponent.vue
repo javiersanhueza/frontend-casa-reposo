@@ -183,7 +183,7 @@
                   {{ user.role === 'SUPERUSER' ? 'Alcance / Cobertura' : 'Sede / Residencia' }}
                 </div>
                 <div class="info-value text-body2 text-weight-bold text-grey-8 ellipsis">
-                  {{ user.role === 'SUPERUSER' ? 'Acceso Corporativo Global' : (user.companyName || 'Residencia Matriz Crozier') }}
+                  {{ user.role === 'SUPERUSER' ? 'Acceso Corporativo Global' : (user.companyName || 'Residencia Asignada') }}
                 </div>
                 <div class="info-sub text-caption text-grey-6 ellipsis">
                   {{ user.role === 'SUPERUSER' ? 'Multisitio (Todas las residencias)' : (user.commune ? `${user.commune}, ${user.city || 'Santiago'}` : 'Sede Asignada') }}
@@ -212,7 +212,7 @@
               <div class="info-group">
                 <div class="info-label row items-center text-caption text-weight-medium text-grey-6">
                   <q-icon name="event" size="15px" class="q-mr-xs text-indigo-7" />
-                  Alta en Crozier
+                  Fecha de Alta
                 </div>
                 <div class="info-value text-body2 text-weight-bold text-grey-8">
                   {{ formatDate(user.dateBirth) }}
@@ -285,16 +285,16 @@
             ¿Está seguro de que desea eliminar la cuenta de <strong>{{ userToDelete ? getFullName(userToDelete) : '' }}</strong>?
           </p>
           <p class="text-caption text-grey-6">
-            Esta acción revocará de inmediato sus credenciales en <strong>Crozier Clinical OS</strong> y desvinculará sus accesos a la residencia.
+            Esta acción revocará de inmediato sus credenciales y desvinculará sus accesos a la residencia.
           </p>
         </q-card-section>
 
         <q-card-actions align="right" class="q-px-md q-pb-md">
-          <q-btn flat no-caps label="Conservar Usuario" color="grey-7" v-close-popup />
+          <q-btn flat no-caps label="Cancelar" color="grey-7" v-close-popup />
           <q-btn
             unelevated
             no-caps
-            label="Eliminar Cuenta"
+            label="Eliminar"
             color="negative"
             icon="delete"
             :loading="isDeleting"
@@ -607,7 +607,7 @@ export default defineComponent({
 
         Notify.create({
           type: 'positive',
-          message: 'Usuario eliminado exitosamente de Crozier',
+          message: 'Usuario eliminado exitosamente',
           position: 'top',
           icon: 'check_circle',
           timeout: 2500

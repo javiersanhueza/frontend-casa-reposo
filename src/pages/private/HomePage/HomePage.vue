@@ -25,7 +25,7 @@
           no-caps
           color="primary"
           icon="apartment"
-          :label="userRole === 'SUPERUSER' ? 'Red de Residencias' : 'Mis Sedes'"
+          :label="userRole === 'SUPERUSER' ? 'Residencias' : 'Mis Sedes'"
           class="header-outline-btn"
           @click="$router.push({ name: 'ResidencesPage' })"
         />
@@ -217,7 +217,7 @@ export default defineComponent({
           return {
             label: 'Super Administrador',
             icon: 'verified_user',
-            subtitle: 'Supervisión global de empresas, residencias ELEAM y seguridad en Crozier Clinical OS.'
+            subtitle: 'Supervisión global de empresas, residencias ELEAM y seguridad.'
           };
         case 'ADMIN_EMPRESA':
           return {
@@ -332,7 +332,7 @@ export default defineComponent({
 
       if (userRole.value === 'SUPERUSER' || userRole.value === 'ADMIN_EMPRESA') {
         items.push({
-          title: userRole.value === 'SUPERUSER' ? 'Red de Residencias' : 'Mis Sedes',
+          title: userRole.value === 'SUPERUSER' ? 'Residencias' : 'Mis Sedes',
           description: 'Alta y administración de establecimientos ELEAM.',
           icon: 'apartment',
           route: 'ResidencesPage',

@@ -11,7 +11,7 @@
             Empresas & Grupos Residenciales
           </div>
           <div class="text-caption text-grey-7 page-subtitle">
-            Administración de clientes (razón social) y agrupación multi-sede en Crozier Clinical OS
+            Administración de clientes (razón social) y agrupación multi-sede
           </div>
         </div>
       </div>
@@ -21,7 +21,7 @@
         no-caps
         color="primary"
         icon="add_business"
-        label="Registrar Empresa"
+        label="Registrar"
         class="text-weight-bold create-btn"
         @click="openCreateDialog"
       />
@@ -75,27 +75,54 @@
     <!-- Contenedor Principal -->
     <q-card class="main-content-card shadow-1" flat>
       <div class="toolbar-wrapper q-pa-md row items-center justify-between q-col-gutter-sm">
-        <div class="text-subtitle2 text-weight-bold text-grey-9 row items-center">
-          <q-icon name="domain" size="18px" color="primary" class="q-mr-xs" />
-          Directorio de Empresas
+        <div class="col-12 col-md-auto">
+          <div class="row items-center q-gutter-xs">
+            <q-btn
+              v-for="opt in statusFilterOptions"
+              :key="opt.value"
+              unelevated
+              no-caps
+              dense
+              :color="selectedStatus === opt.value ? 'primary' : 'white'"
+              :text-color="selectedStatus === opt.value ? 'white' : 'grey-8'"
+              :class="[
+                'filter-pill',
+                selectedStatus === opt.value ? 'filter-pill-active' : 'filter-pill-inactive'
+              ]"
+              @click="selectedStatus = opt.value"
+            >
+              <q-icon :name="opt.icon" size="15px" class="q-mr-xs" />
+              <span class="text-weight-medium">{{ opt.label }}</span>
+              <q-badge
+                :color="selectedStatus === opt.value ? 'white' : 'grey-3'"
+                :text-color="selectedStatus === opt.value ? 'primary' : 'grey-8'"
+                rounded
+                class="q-ml-xs text-weight-bolder count-badge"
+              >
+                {{ opt.count }}
+              </q-badge>
+            </q-btn>
+          </div>
         </div>
-        <div class="row items-center q-gutter-sm no-wrap">
-          <q-input
-            outlined
-            dense
-            v-model="searchQuery"
-            placeholder="Buscar por nombre o RUT..."
-            class="search-input"
-            clearable
-            @clear="searchQuery = ''"
-          >
-            <template v-slot:prepend>
-              <q-icon name="search" size="18px" color="grey-6" />
-            </template>
-          </q-input>
-          <q-btn flat round dense color="primary" icon="refresh" :loading="isLoading" @click="loadData" class="refresh-btn">
-            <q-tooltip>Actualizar listado</q-tooltip>
-          </q-btn>
+        <div class="col-12 col-md-auto">
+          <div class="row items-center q-gutter-sm no-wrap">
+            <q-input
+              outlined
+              dense
+              v-model="searchQuery"
+              placeholder="Buscar por nombre o RUT..."
+              class="search-input"
+              clearable
+              @clear="searchQuery = ''"
+            >
+              <template v-slot:prepend>
+                <q-icon name="search" size="18px" color="grey-6" />
+              </template>
+            </q-input>
+            <q-btn flat round dense color="primary" icon="refresh" :loading="isLoading" @click="loadData" class="refresh-btn">
+              <q-tooltip>Actualizar listado</q-tooltip>
+            </q-btn>
+          </div>
         </div>
       </div>
 
@@ -184,7 +211,7 @@
                 color="primary"
                 label="Gestionar Sedes"
                 icon-right="arrow_forward"
-                @click="$router.push({ name: 'ResidencesPage' })"
+                @click="$router.push({ name: 'ResidencesPage', query: { organizationId: String(org.id), orgName: org.name } })"
               />
             </div>
           </div>
@@ -199,7 +226,7 @@
         <div class="text-body2 text-grey-6 q-mb-md">
           Registra una empresa para comenzar a asociar residencias y Administradores de Empresa.
         </div>
-        <q-btn unelevated no-caps color="primary" icon="add_business" label="Registrar Empresa" @click="openCreateDialog" />
+        <q-btn unelevated no-caps color="primary" icon="add_business" label="Registrar" @click="openCreateDialog" />
       </div>
     </q-card>
 
@@ -254,6 +281,7 @@ export default defineComponent({
     const isLoading = ref(false);
     const isDeleting = ref(false);
     const searchQuery = ref('');
+    const selectedStatus = ref('ALL');
     const dialogVisible = ref(false);
     const isEdit = ref(false);
     const selectedOrg = ref<Organization | null>(null);
@@ -262,10 +290,24 @@ export default defineComponent({
 
     const organizations = computed(() => orgStore.organizations || []);
 
+    const statusFilterOptions = computed(() => {
+      const list = organizations.value;
+      return [
+        { label: 'Todas', value: 'ALL', icon: 'corporate_fare', count: list.length },
+        { label: 'Activas', value: 'Approved', icon: 'check_circle', count: list.filter((o) => o.status === 'Approved').length },
+        { label: 'Implementación', value: 'Pending', icon: 'pending', count: list.filter((o) => o.status === 'Pending').length },
+        { label: 'Suspendidas', value: 'Blocked', icon: 'block', count: list.filter((o) => o.status === 'Blocked').length }
+      ];
+    });
+
     const filteredOrganizations = computed(() => {
-      if (!searchQuery.value.trim()) return organizations.value;
+      let list = organizations.value;
+      if (selectedStatus.value !== 'ALL') {
+        list = list.filter((o) => (o.status || 'Approved') === selectedStatus.value);
+      }
+      if (!searchQuery.value.trim()) return list;
       const q = searchQuery.value.toLowerCase().trim();
-      return organizations.value.filter(
+      return list.filter(
         (o) =>
           o.name.toLowerCase().includes(q) ||
           (o.rut || '').toLowerCase().includes(q) ||
@@ -315,7 +357,7 @@ export default defineComponent({
           await orgStore.createOrganization(payload);
           Notify.create({
             type: 'positive',
-            message: 'Empresa registrada exitosamente en Crozier',
+            message: 'Empresa registrada exitosamente',
             position: 'top',
             icon: 'check_circle'
           });
@@ -375,6 +417,8 @@ export default defineComponent({
       isLoading,
       isDeleting,
       searchQuery,
+      selectedStatus,
+      statusFilterOptions,
       dialogVisible,
       isEdit,
       selectedOrg,
@@ -444,6 +488,29 @@ export default defineComponent({
   border: 1px solid #e2e8f0;
   border-radius: 16px;
   overflow: hidden;
+}
+
+.filter-pill {
+  border-radius: 20px;
+  padding: 4px 12px;
+  font-size: 12.5px;
+}
+
+.filter-pill-inactive {
+  background: #f1f5f9 !important;
+  color: #475569 !important;
+  border: 1px solid #e2e8f0;
+}
+
+.filter-pill-active {
+  background: #347ab6 !important;
+  color: #ffffff !important;
+  box-shadow: 0 2px 8px rgba(52, 122, 182, 0.3);
+}
+
+.count-badge {
+  font-size: 11px;
+  padding: 2px 6px;
 }
 
 .search-input {

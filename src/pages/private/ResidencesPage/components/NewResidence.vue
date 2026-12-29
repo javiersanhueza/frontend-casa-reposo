@@ -9,10 +9,10 @@
           </div>
           <div>
             <div class="text-subtitle1 text-weight-bold text-white header-title">
-              {{ title || (isEdit ? 'Editar Residencia' : 'Registrar Residencia en Crozier') }}
+              {{ title || (isEdit ? 'Editar Residencia' : 'Registrar Residencia') }}
             </div>
             <div class="text-caption text-blue-2 header-subtitle">
-              {{ isEdit ? 'Actualización de datos generales y ubicación de la sede' : 'Alta de establecimiento residencial ELEAM en la red Crozier' }}
+              {{ isEdit ? 'Actualización de datos generales y ubicación de la sede' : 'Alta de establecimiento residencial ELEAM' }}
             </div>
           </div>
         </div>
@@ -68,7 +68,7 @@
                 outlined
                 dense
                 v-model="residence.name"
-                placeholder="Ej: Residencia Crozier Providencia"
+                placeholder="Ej: Residencia Providencia"
                 class="field-input"
                 lazy-rules
                 :rules="[(val: string) => (val && val.trim().length > 0) || 'Campo requerido']"
@@ -275,7 +275,7 @@
           <q-btn
             unelevated
             no-caps
-            :label="isEdit ? 'Actualizar Residencia' : 'Registrar en Crozier'"
+            :label="isEdit ? 'Actualizar' : 'Guardar'"
             icon="check_circle"
             type="submit"
             class="submit-btn q-px-lg text-weight-bold"

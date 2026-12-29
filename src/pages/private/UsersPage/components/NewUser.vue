@@ -9,10 +9,10 @@
           </div>
           <div>
             <div class="text-subtitle1 text-weight-bold text-white header-title">
-              {{ isEdit ? 'Actualizar Credenciales de Usuario' : 'Registrar Usuario en Crozier' }}
+              {{ isEdit ? 'Actualizar Credenciales de Usuario' : 'Registrar Usuario' }}
             </div>
             <div class="text-caption text-blue-2 header-subtitle">
-              {{ isEdit ? 'Modificación de permisos y perfil en Crozier Clinical OS' : 'Asignación de credenciales, nivel de permisos y residencia ELEAM' }}
+              {{ isEdit ? 'Modificación de permisos y perfil de acceso' : 'Asignación de credenciales, nivel de permisos y residencia ELEAM' }}
             </div>
           </div>
         </div>
@@ -214,7 +214,7 @@
             <!-- Rol de Sistema -->
             <div class="col-12 col-sm-6">
               <label class="field-label text-caption text-weight-bold text-grey-8">
-                Rol de Sistema en Crozier <span class="text-negative">*</span>
+                Rol de Sistema <span class="text-negative">*</span>
               </label>
               <q-select
                 outlined
@@ -306,7 +306,7 @@
                     Acceso Corporativo Global (Multisitio)
                   </div>
                   <div class="text-caption text-grey-7" style="font-size: 11.5px;">
-                    El Super Administrador posee permisos transversales en toda la plataforma Crozier y no está asignado a una residencia específica.
+                    El Super Administrador posee permisos transversales en toda la plataforma y no está asignado a una residencia específica.
                   </div>
                 </div>
               </div>
@@ -349,7 +349,7 @@
           <q-btn
             unelevated
             no-caps
-            :label="isEdit ? 'Actualizar Usuario' : 'Registrar en Crozier'"
+            :label="isEdit ? 'Actualizar' : 'Guardar'"
             icon="check_circle"
             type="submit"
             class="submit-btn q-px-lg text-weight-bold"

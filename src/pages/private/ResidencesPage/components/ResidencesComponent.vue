@@ -4,12 +4,30 @@
     <div class="toolbar-wrapper q-pa-md">
       <div class="row items-center justify-between q-col-gutter-sm">
         <div class="col-12 col-sm-auto">
-          <div class="text-subtitle2 text-weight-bold text-grey-9 row items-center">
-            <q-icon name="domain" size="18px" color="primary" class="q-mr-xs" />
-            Directorio de Establecimientos
-            <q-badge color="blue-1" text-color="primary" rounded class="q-ml-sm text-weight-bolder">
-              {{ residencesList.length }}
-            </q-badge>
+          <div class="row items-center q-gutter-sm">
+            <div class="text-subtitle2 text-weight-bold text-grey-9 row items-center">
+              <q-icon name="domain" size="18px" color="primary" class="q-mr-xs" />
+              Directorio de Establecimientos
+              <q-badge color="blue-1" text-color="primary" rounded class="q-ml-sm text-weight-bolder">
+                {{ residencesList.length }}
+              </q-badge>
+            </div>
+
+            <div v-if="activeOrgId" class="org-filter-chip row items-center no-wrap">
+              <q-icon name="corporate_fare" size="15px" class="q-mr-xs" />
+              <span>{{ activeOrgName || `Empresa #${activeOrgId}` }}</span>
+              <q-btn
+                flat
+                dense
+                no-caps
+                size="sm"
+                color="indigo-9"
+                label="Ver todas"
+                icon="close"
+                class="q-ml-sm ver-todas-btn"
+                @click="clearOrgFilter"
+              />
+            </div>
           </div>
         </div>
 
@@ -181,7 +199,7 @@
       <div class="text-body2 text-grey-6 q-mb-md max-width-text q-mx-auto">
         {{ searchQuery
           ? `No existen sedes que coincidan con "${searchQuery}".`
-          : 'Aún no hay residencias registradas en Crozier Clinical OS.' }}
+          : 'Aún no hay residencias registradas.' }}
       </div>
       <q-btn
         v-if="searchQuery"
@@ -218,7 +236,7 @@
 
     <!-- Edición de Residencia -->
     <new-residence
-      title="Editar Residencia en Crozier"
+      title="Editar Residencia"
       v-model:dialogVisible="dialogVisible"
       is-edit
       :residence-edit="selectedResidence"
@@ -256,7 +274,7 @@
           <q-btn
             unelevated
             no-caps
-            label="Eliminar Sede"
+            label="Eliminar"
             color="negative"
             icon="delete"
             :loading="isDeleting"
@@ -269,7 +287,8 @@
 </template>
 
 <script lang="ts">
-import { computed, defineComponent, onMounted, ref } from 'vue';
+import { computed, defineComponent, onMounted, ref, watch } from 'vue';
+import { useRoute, useRouter } from 'vue-router';
 import { Notify } from 'quasar';
 
 import pinia from 'src/stores';
@@ -286,7 +305,19 @@ export default defineComponent({
 
   setup() {
     const residenceStore = useResidenceStore(pinia());
+    const route = useRoute();
+    const router = useRouter();
     const searchQuery = ref('');
+
+    const activeOrgId = computed<number | null>(() => {
+      const q = route.query.organizationId;
+      const parsed = q ? Number(q) : NaN;
+      return Number.isFinite(parsed) && parsed > 0 ? parsed : null;
+    });
+
+    const activeOrgName = computed(() => {
+      return typeof route.query.orgName === 'string' ? route.query.orgName : '';
+    });
     const isLoading = ref(false);
     const isDeleting = ref(false);
     const dialogVisible = ref(false);
@@ -313,13 +344,26 @@ export default defineComponent({
     const refreshData = async () => {
       try {
         isLoading.value = true;
-        await residenceStore.getResidencesPagination({ search: searchQuery.value });
+        await residenceStore.getResidencesPagination({
+          search: searchQuery.value,
+          organizationId: activeOrgId.value
+        });
       } catch (e) {
         console.error('Error al cargar residencias:', e);
       } finally {
         isLoading.value = false;
       }
     };
+
+    const clearOrgFilter = async () => {
+      residenceStore.$patch({ offset: 0, activeOrganizationId: null });
+      await router.replace({ name: 'ResidencesPage', query: {} });
+    };
+
+    watch(activeOrgId, async () => {
+      residenceStore.$patch({ offset: 0 });
+      await refreshData();
+    });
 
     const onSearchChange = async () => {
       residenceStore.$patch({ offset: 0 });
@@ -405,7 +449,7 @@ export default defineComponent({
           closeDialog();
           Notify.create({
             type: 'positive',
-            message: 'Residencia actualizada exitosamente en Crozier',
+            message: 'Residencia actualizada exitosamente',
             position: 'top',
             icon: 'check_circle',
             timeout: 3000
@@ -428,6 +472,9 @@ export default defineComponent({
 
     return {
       searchQuery,
+      activeOrgId,
+      activeOrgName,
+      clearOrgFilter,
       residencesList,
       isLoading,
       isDeleting,
@@ -463,6 +510,23 @@ export default defineComponent({
 
 .toolbar-wrapper {
   background: #ffffff;
+}
+
+.org-filter-chip {
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+  color: #3730a3;
+  background: #eef2ff;
+  border: 1px solid #c7d2fe;
+}
+
+.ver-todas-btn {
+  font-size: 11.5px;
+  font-weight: 700;
+  padding: 0 6px;
+  border-radius: 999px;
 }
 
 .search-input {
