@@ -101,6 +101,7 @@ export default defineComponent({
             title: 'PLATAFORMA GLOBAL',
             items: [
               { id: 1, to: 'Home', icon: 'space_dashboard', label: 'Panel Principal' },
+              { id: 4, to: 'OrganizationsPage', icon: 'corporate_fare', label: 'Empresas & Grupos' },
               { id: 5, to: 'ResidencesPage', icon: 'apartment', label: 'Red de Residencias' },
               { id: 6, to: 'UsersPage', icon: 'manage_accounts', label: 'Usuarios & Accesos' }
             ]

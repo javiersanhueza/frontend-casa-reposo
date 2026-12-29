@@ -126,6 +126,11 @@
               <span class="text-caption text-grey-6 font-mono">ID #{{ residence.companyId }}</span>
             </div>
 
+            <div class="info-line row items-center text-caption text-weight-bold text-indigo-8 q-mb-xs" v-if="residence.organizationName">
+              <q-icon name="corporate_fare" size="15px" color="indigo-8" class="q-mr-xs" />
+              <span class="ellipsis">{{ residence.organizationName }}</span>
+            </div>
+
             <div class="info-line row items-center text-body2 text-grey-8 q-mb-xs">
               <q-icon name="location_on" size="16px" color="primary" class="q-mr-xs" />
               <span class="ellipsis">

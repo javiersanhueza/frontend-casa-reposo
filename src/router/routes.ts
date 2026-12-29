@@ -110,6 +110,15 @@ const routes: RouteRecordRaw[] = [
         }
       },
       {
+        path: 'organizations',
+        component: () => import('pages/private/OrganizationsPage/OrganizationsPage.vue'),
+        name: 'OrganizationsPage',
+        meta: {
+          isProtectedRoute: true,
+          allowedRoles: ['SUPERUSER']
+        }
+      },
+      {
         path: 'residences',
         component: () => import('pages/private/ResidencesPage/ResidencesPage.vue'),
         name: 'ResidencesPage',

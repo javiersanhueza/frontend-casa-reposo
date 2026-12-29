@@ -1,6 +1,8 @@
 export interface Company {
   id?: number;
   companyId: number;
+  organizationId?: number | null;
+  organizationName?: string;
   name: string;
   companyName?: string;
   rut: string;
@@ -26,6 +28,7 @@ export interface Company {
 
 export interface NewCompany {
   companyId?: number;
+  organizationId?: number | null;
   name: string;
   rut: string;
   region: string;

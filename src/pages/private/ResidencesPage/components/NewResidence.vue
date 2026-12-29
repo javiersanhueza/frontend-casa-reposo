@@ -41,6 +41,25 @@
               </div>
             </div>
 
+            <div class="col-12 col-sm-6" v-if="isSuperUser">
+              <label class="field-label text-caption text-weight-bold text-grey-8">
+                Empresa / Grupo Residencial <span class="text-negative">*</span>
+              </label>
+              <q-select
+                outlined
+                dense
+                v-model="residence.organizationId"
+                :options="organizationOptions"
+                emit-value
+                map-options
+                class="field-input"
+                lazy-rules
+                :rules="[(val: any) => !!val || 'Debe seleccionar una empresa']"
+              >
+                <template v-slot:prepend><q-icon name="corporate_fare" size="18px" color="grey-6" /></template>
+              </q-select>
+            </div>
+
             <div class="col-12 col-sm-6">
               <label class="field-label text-caption text-weight-bold text-grey-8">
                 Nombre de la Residencia <span class="text-negative">*</span>
@@ -268,9 +287,10 @@
 </template>
 
 <script lang="ts">
-import { computed, defineComponent, ref, watch } from 'vue';
+import { computed, defineComponent, onMounted, ref, watch } from 'vue';
 
 import { useOptionStore } from 'stores/option';
+import { useOrganizationStore } from 'stores/organization';
 import pinia from 'src/stores';
 import { useRut } from 'src/composables/useRut';
 
@@ -288,9 +308,28 @@ export default defineComponent({
 
   setup(props, { emit }) {
     const optionStore = useOptionStore(pinia());
+    const orgStore = useOrganizationStore(pinia());
     const { formatRut, validateRut } = useRut();
 
+    const isSuperUser = computed(() => {
+      try {
+        const raw = localStorage.getItem('user');
+        const user = raw ? JSON.parse(raw) : null;
+        return String(user?.role || '').toUpperCase() === 'SUPERUSER';
+      } catch {
+        return false;
+      }
+    });
+
+    const organizationOptions = computed(() =>
+      (orgStore.organizations || []).map((o) => ({
+        label: o.name,
+        value: o.id
+      }))
+    );
+
     const residence = ref<any>({
+      organizationId: null,
       name: '',
       rut: '',
       phone: '',
@@ -307,6 +346,7 @@ export default defineComponent({
 
     const resetForm = () => {
       residence.value = {
+        organizationId: null,
         name: '',
         rut: '',
         phone: '',
@@ -371,6 +411,7 @@ export default defineComponent({
           if (props.isEdit && props.residenceEdit) {
             residence.value = {
               companyId: props.residenceEdit.companyId || props.residenceEdit.id,
+              organizationId: props.residenceEdit.organizationId || null,
               name: props.residenceEdit.name || props.residenceEdit.companyName || '',
               rut: props.residenceEdit.rut || props.residenceEdit.companyRut || '',
               phone: props.residenceEdit.phone || '',
@@ -405,12 +446,20 @@ export default defineComponent({
 
     const isValidRut = (val: string) => validateRut(val);
 
+    onMounted(async () => {
+      if (isSuperUser.value && orgStore.organizations.length === 0) {
+        await orgStore.getOrganizations();
+      }
+    });
+
     return {
       residence,
       internalDialogVisible,
       communeOptions,
       optionStore,
       statusOptions,
+      isSuperUser,
+      organizationOptions,
       onRegionChange,
       onRutInput,
       isValidRut,
