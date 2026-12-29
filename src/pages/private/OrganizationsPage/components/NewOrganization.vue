@@ -107,6 +107,25 @@
 
             <div class="col-12 col-sm-6">
               <label class="field-label text-caption text-weight-bold text-grey-8">
+                Plan Asociado
+              </label>
+              <q-select
+                outlined
+                dense
+                clearable
+                v-model="form.planId"
+                :options="planOptions"
+                emit-value
+                map-options
+                placeholder="Sin plan asignado"
+                class="field-input"
+              >
+                <template v-slot:prepend><q-icon name="payments" size="18px" color="grey-6" /></template>
+              </q-select>
+            </div>
+
+            <div class="col-12 col-sm-6">
+              <label class="field-label text-caption text-weight-bold text-grey-8">
                 Estado de la Empresa
               </label>
               <q-select
@@ -142,8 +161,10 @@
 </template>
 
 <script lang="ts">
-import { computed, defineComponent, ref, watch } from 'vue';
+import { computed, defineComponent, onMounted, ref, watch } from 'vue';
 import { Organization, OrganizationPayload } from 'stores/organization';
+import { usePlanStore } from 'stores/plan';
+import pinia from 'src/stores';
 import { useRut } from 'src/composables/useRut';
 
 export default defineComponent({
@@ -159,8 +180,19 @@ export default defineComponent({
 
   setup(props, { emit }) {
     const { formatRut } = useRut();
+    const planStore = usePlanStore(pinia());
+
+    const planOptions = computed(() =>
+      (planStore.plans || [])
+        .filter((p) => p.isActive || p.id === form.value.planId)
+        .map((p) => ({
+          label: p.isActive ? p.name : `${p.name} (Inactivo)`,
+          value: p.id
+        }))
+    );
 
     const form = ref<OrganizationPayload>({
+      planId: null,
       name: '',
       rut: '',
       email: '',
@@ -176,6 +208,7 @@ export default defineComponent({
 
     const resetForm = () => {
       form.value = {
+        planId: null,
         name: '',
         rut: '',
         email: '',
@@ -201,6 +234,7 @@ export default defineComponent({
           if (props.isEdit && props.organizationEdit) {
             form.value = {
               id: props.organizationEdit.id,
+              planId: props.organizationEdit.planId ?? null,
               name: props.organizationEdit.name || '',
               rut: props.organizationEdit.rut || '',
               email: props.organizationEdit.email || '',
@@ -222,8 +256,15 @@ export default defineComponent({
       emit('submitted', { ...form.value }, closeDialog);
     };
 
+    onMounted(async () => {
+      if (planStore.plans.length === 0) {
+        await planStore.getPlans();
+      }
+    });
+
     return {
       form,
+      planOptions,
       statusOptions,
       internalDialogVisible,
       onRutInput,

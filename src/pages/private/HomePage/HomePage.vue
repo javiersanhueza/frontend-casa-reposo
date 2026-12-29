@@ -20,16 +20,28 @@
 
       <div class="col-12 col-md-auto row items-center q-gutter-sm">
         <q-btn
-          v-if="userRole === 'SUPERUSER' || userRole === 'ADMIN_EMPRESA'"
+          v-if="userRole === 'SUPERUSER'"
           outline
+          no-caps
+          color="primary"
+          icon="corporate_fare"
+          label="Empresas"
+          class="header-outline-btn"
+          @click="$router.push({ name: 'OrganizationsPage' })"
+        />
+        <q-btn
+          v-if="userRole === 'SUPERUSER' || userRole === 'ADMIN_EMPRESA'"
+          :outline="userRole !== 'SUPERUSER'"
+          :unelevated="userRole === 'SUPERUSER'"
           no-caps
           color="primary"
           icon="apartment"
           :label="userRole === 'SUPERUSER' ? 'Residencias' : 'Mis Sedes'"
-          class="header-outline-btn"
+          :class="userRole === 'SUPERUSER' ? 'header-primary-btn' : 'header-outline-btn'"
           @click="$router.push({ name: 'ResidencesPage' })"
         />
         <q-btn
+          v-if="userRole !== 'SUPERUSER'"
           unelevated
           no-caps
           color="primary"
@@ -319,16 +331,29 @@ export default defineComponent({
         colorClass: string;
       }> = [];
 
-      items.push({
-        title: userRole.value === 'APODERADO' ? 'Residentes Vinculados' : 'Residentes & Fichas',
-        description: userRole.value === 'APODERADO'
-          ? 'Consulta de fichas vinculadas en solo lectura.'
-          : 'Listado, ingreso, antecedentes y fichas clínicas.',
-        icon: 'elderly',
-        route: 'ResidentPage',
-        bgClass: 'bg-teal-1',
-        colorClass: 'text-teal-8'
-      });
+      if (userRole.value !== 'SUPERUSER') {
+        items.push({
+          title: userRole.value === 'APODERADO' ? 'Residentes Vinculados' : 'Residentes & Fichas',
+          description: userRole.value === 'APODERADO'
+            ? 'Consulta de fichas vinculadas en solo lectura.'
+            : 'Listado, ingreso, antecedentes y fichas clínicas.',
+          icon: 'elderly',
+          route: 'ResidentPage',
+          bgClass: 'bg-teal-1',
+          colorClass: 'text-teal-8'
+        });
+      }
+
+      if (userRole.value === 'SUPERUSER') {
+        items.push({
+          title: 'Empresas & Grupos',
+          description: 'Alta y administración de razones sociales.',
+          icon: 'corporate_fare',
+          route: 'OrganizationsPage',
+          bgClass: 'bg-indigo-1',
+          colorClass: 'text-indigo-8'
+        });
+      }
 
       if (userRole.value === 'SUPERUSER' || userRole.value === 'ADMIN_EMPRESA') {
         items.push({

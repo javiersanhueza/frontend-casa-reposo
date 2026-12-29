@@ -55,7 +55,7 @@ const routes: RouteRecordRaw[] = [
         name: 'ResidentPage',
         meta: {
           isProtectedRoute: true,
-          allowedRoles: ['SUPERUSER', 'ADMIN_EMPRESA', 'ADMIN', 'PROFESIONAL', 'APODERADO']
+          allowedRoles: ['ADMIN_EMPRESA', 'ADMIN', 'PROFESIONAL', 'APODERADO']
         }
       },
       {
@@ -107,6 +107,15 @@ const routes: RouteRecordRaw[] = [
         meta: {
           isProtectedRoute: true,
           allowedRoles: ['SUPERUSER', 'ADMIN_EMPRESA', 'ADMIN']
+        }
+      },
+      {
+        path: 'plans',
+        component: () => import('pages/private/PlansPage/PlansPage.vue'),
+        name: 'PlansPage',
+        meta: {
+          isProtectedRoute: true,
+          allowedRoles: ['SUPERUSER']
         }
       },
       {

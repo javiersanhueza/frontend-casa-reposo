@@ -178,7 +178,10 @@
                   <span class="status-dot"></span>
                   <span>{{ org.status === 'Approved' ? 'Activa' : org.status === 'Pending' ? 'Implementación' : 'Suspendida' }}</span>
                 </span>
-                <span class="text-caption text-grey-5 font-mono">ID #{{ org.id }}</span>
+                <span class="plan-chip" v-if="org.planName">
+                  <q-icon name="payments" size="13px" class="q-mr-xs" />
+                  {{ org.planName }}
+                </span>
               </div>
               <div class="text-caption text-grey-7 row items-center" v-if="org.email">
                 <q-icon name="mail" size="14px" color="primary" class="q-mr-xs" />
@@ -599,6 +602,18 @@ export default defineComponent({
     border-radius: 50%;
     background: #f59e0b;
   }
+}
+
+.plan-chip {
+  display: inline-flex;
+  align-items: center;
+  font-size: 11px;
+  font-weight: 700;
+  color: #1d4ed8;
+  background: #eff6ff;
+  border: 1px solid #bfdbfe;
+  border-radius: 6px;
+  padding: 2px 7px;
 }
 
 .metric-chip {

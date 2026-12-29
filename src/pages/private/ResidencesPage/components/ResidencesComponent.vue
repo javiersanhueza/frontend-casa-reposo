@@ -33,6 +33,24 @@
 
         <div class="col-12 col-sm-auto">
           <div class="row items-center q-gutter-sm no-wrap">
+            <q-select
+              v-if="isSuperUser"
+              outlined
+              dense
+              clearable
+              emit-value
+              map-options
+              :model-value="activeOrgId"
+              :options="organizationOptions"
+              placeholder="Todas las empresas"
+              class="org-select"
+              @update:model-value="onOrgFilterChange"
+            >
+              <template v-slot:prepend>
+                <q-icon name="corporate_fare" size="18px" color="grey-6" />
+              </template>
+            </q-select>
+
             <q-input
               outlined
               dense
@@ -141,7 +159,6 @@
                 <span class="status-dot"></span>
                 <span>Operativa</span>
               </span>
-              <span class="text-caption text-grey-6 font-mono">ID #{{ residence.companyId }}</span>
             </div>
 
             <div class="info-line row items-center text-caption text-weight-bold text-indigo-8 q-mb-xs" v-if="residence.organizationName">
@@ -294,6 +311,7 @@ import { Notify } from 'quasar';
 import pinia from 'src/stores';
 import PaginationControls from 'pages/private/components/PaginationControls.vue';
 import { useResidenceStore } from 'stores/residence';
+import { useOrganizationStore } from 'stores/organization';
 import NewResidence from 'pages/private/ResidencesPage/components/NewResidence.vue';
 import { NewCompany } from 'src/interfaces/companies/companies.interfaces';
 import ResidenceDetailsDialog from 'pages/private/ResidencesPage/components/ResidenceDetailsDialog.vue';
@@ -305,9 +323,27 @@ export default defineComponent({
 
   setup() {
     const residenceStore = useResidenceStore(pinia());
+    const orgStore = useOrganizationStore(pinia());
     const route = useRoute();
     const router = useRouter();
     const searchQuery = ref('');
+
+    const isSuperUser = computed(() => {
+      try {
+        const raw = localStorage.getItem('user');
+        const user = raw ? JSON.parse(raw) : null;
+        return String(user?.role || '').toUpperCase() === 'SUPERUSER';
+      } catch {
+        return false;
+      }
+    });
+
+    const organizationOptions = computed(() =>
+      (orgStore.organizations || []).map((o) => ({
+        label: o.name,
+        value: o.id
+      }))
+    );
 
     const activeOrgId = computed<number | null>(() => {
       const q = route.query.organizationId;
@@ -358,6 +394,19 @@ export default defineComponent({
     const clearOrgFilter = async () => {
       residenceStore.$patch({ offset: 0, activeOrganizationId: null });
       await router.replace({ name: 'ResidencesPage', query: {} });
+    };
+
+    const onOrgFilterChange = async (orgId: number | null) => {
+      residenceStore.$patch({ offset: 0 });
+      if (orgId) {
+        const match = orgStore.organizations.find((o) => o.id === orgId);
+        await router.replace({
+          name: 'ResidencesPage',
+          query: { organizationId: String(orgId), orgName: match?.name || '' }
+        });
+      } else {
+        await clearOrgFilter();
+      }
     };
 
     watch(activeOrgId, async () => {
@@ -466,14 +515,20 @@ export default defineComponent({
       }
     };
 
-    onMounted(() => {
-      refreshData();
+    onMounted(async () => {
+      if (isSuperUser.value && orgStore.organizations.length === 0) {
+        await orgStore.getOrganizations();
+      }
+      await refreshData();
     });
 
     return {
       searchQuery,
+      isSuperUser,
+      organizationOptions,
       activeOrgId,
       activeOrgName,
+      onOrgFilterChange,
       clearOrgFilter,
       residencesList,
       isLoading,
@@ -527,6 +582,18 @@ export default defineComponent({
   font-weight: 700;
   padding: 0 6px;
   border-radius: 999px;
+}
+
+.org-select {
+  min-width: 210px;
+  max-width: 260px;
+
+  :deep(.q-field__control) {
+    border-radius: 10px;
+    background: #f8fafc;
+    height: 38px;
+    font-size: 13px;
+  }
 }
 
 .search-input {

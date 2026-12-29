@@ -32,7 +32,7 @@ export default route(function (/* { store, ssrContext } */) {
     if (allowedRoles && user) {
       const userRole = String(user.role || '').toUpperCase();
       const normalizedAllowed = allowedRoles.map((r) => r.toUpperCase());
-      const hasPermission = userRole === 'SUPERUSER' || normalizedAllowed.includes(userRole);
+      const hasPermission = normalizedAllowed.includes(userRole);
 
       if (!hasPermission) {
         return next({ name: 'Home' });

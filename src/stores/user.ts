@@ -23,6 +23,7 @@ interface UserState {
   counts: UserCounts;
   activeRoleFilter: string;
   searchFilter: string;
+  activeOrganizationId: number | null;
 }
 
 export const useUserStore = defineStore('user', {
@@ -36,6 +37,7 @@ export const useUserStore = defineStore('user', {
     totalPage: null,
     activeRoleFilter: 'ALL',
     searchFilter: '',
+    activeOrganizationId: null,
     counts: {
       total: 0,
       superUser: 0,
@@ -47,13 +49,16 @@ export const useUserStore = defineStore('user', {
   }),
 
   actions: {
-    async getUsersPagination(params?: { search?: string; role?: string }) {
+    async getUsersPagination(params?: { search?: string; role?: string; organizationId?: number | null }) {
       try {
         if (params?.search !== undefined) {
           this.searchFilter = params.search;
         }
         if (params?.role !== undefined) {
           this.activeRoleFilter = params.role;
+        }
+        if (params?.organizationId !== undefined) {
+          this.activeOrganizationId = params.organizationId;
         }
 
         this.users = [];
@@ -73,7 +78,8 @@ export const useUserStore = defineStore('user', {
             order: this.order,
             orderBy: this.orderBy,
             search: this.searchFilter,
-            role: this.activeRoleFilter
+            role: this.activeRoleFilter,
+            ...(this.activeOrganizationId ? { organizationId: this.activeOrganizationId } : {})
           }
         );
 

@@ -4,6 +4,8 @@ import apiClient from 'src/plugins/axios';
 
 export interface Organization {
   id: number;
+  planId?: number | null;
+  planName?: string | null;
   name: string;
   rut?: string | null;
   email?: string | null;
@@ -17,6 +19,7 @@ export interface Organization {
 
 export interface OrganizationPayload {
   id?: number;
+  planId?: number | null;
   name: string;
   rut?: string;
   email?: string;

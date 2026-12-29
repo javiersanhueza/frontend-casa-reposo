@@ -38,6 +38,24 @@
         <!-- Buscador y Acciones -->
         <div class="col-12 col-md-auto">
           <div class="row items-center q-gutter-sm no-wrap">
+            <q-select
+              v-if="isSuperUser"
+              outlined
+              dense
+              clearable
+              emit-value
+              map-options
+              v-model="selectedOrgId"
+              :options="organizationOptions"
+              placeholder="Todas las empresas"
+              class="org-select"
+              @update:model-value="onOrgFilterChange"
+            >
+              <template v-slot:prepend>
+                <q-icon name="corporate_fare" size="18px" color="grey-6" />
+              </template>
+            </q-select>
+
             <q-input
               outlined
               dense
@@ -311,6 +329,7 @@ import { computed, defineComponent, onMounted, ref } from 'vue';
 import { date, Notify } from 'quasar';
 
 import { useUserStore } from 'stores/user';
+import { useOrganizationStore } from 'stores/organization';
 import pinia from 'src/stores';
 import PaginationControls from 'pages/private/components/PaginationControls.vue';
 import { User } from 'src/interfaces/users.interface';
@@ -322,8 +341,27 @@ export default defineComponent({
 
   setup(props, { emit }) {
     const userStore = useUserStore(pinia());
+    const orgStore = useOrganizationStore(pinia());
     const searchQuery = ref('');
     const selectedRoleFilter = ref('ALL');
+    const selectedOrgId = ref<number | null>(null);
+
+    const isSuperUser = computed(() => {
+      try {
+        const raw = localStorage.getItem('user');
+        const user = raw ? JSON.parse(raw) : null;
+        return String(user?.role || '').toUpperCase() === 'SUPERUSER';
+      } catch {
+        return false;
+      }
+    });
+
+    const organizationOptions = computed(() =>
+      (orgStore.organizations || []).map((o) => ({
+        label: o.name,
+        value: o.id
+      }))
+    );
     const isLoading = ref(false);
     const isDeleting = ref(false);
     const deleteDialogVisible = ref(false);
@@ -349,13 +387,20 @@ export default defineComponent({
         isLoading.value = true;
         await userStore.getUsersPagination({
           role: selectedRoleFilter.value,
-          search: searchQuery.value
+          search: searchQuery.value,
+          organizationId: selectedOrgId.value
         });
       } catch (e) {
         console.error('Error al cargar usuarios:', e);
       } finally {
         isLoading.value = false;
       }
+    };
+
+    const onOrgFilterChange = async (orgId: number | null) => {
+      selectedOrgId.value = orgId || null;
+      userStore.$patch({ offset: 0 });
+      await refreshData();
     };
 
     const setRoleFilter = async (roleVal: string) => {
@@ -585,8 +630,9 @@ export default defineComponent({
 
     const resetFilters = async () => {
       selectedRoleFilter.value = 'ALL';
+      selectedOrgId.value = null;
       searchQuery.value = '';
-      userStore.$patch({ offset: 0 });
+      userStore.$patch({ offset: 0, activeOrganizationId: null });
       await refreshData();
     };
 
@@ -630,12 +676,19 @@ export default defineComponent({
       }
     };
 
-    onMounted(() => {
-      refreshData();
+    onMounted(async () => {
+      if (isSuperUser.value && orgStore.organizations.length === 0) {
+        await orgStore.getOrganizations();
+      }
+      await refreshData();
     });
 
     return {
       userStore,
+      isSuperUser,
+      organizationOptions,
+      selectedOrgId,
+      onOrgFilterChange,
       searchQuery,
       selectedRoleFilter,
       roleFilterOptions,
@@ -720,6 +773,18 @@ export default defineComponent({
 }
 
 /* Buscador */
+.org-select {
+  min-width: 210px;
+  max-width: 260px;
+
+  :deep(.q-field__control) {
+    border-radius: 10px;
+    background: #f8fafc;
+    height: 38px;
+    font-size: 13px;
+  }
+}
+
 .search-input {
   width: 290px;
   max-width: 100%;
