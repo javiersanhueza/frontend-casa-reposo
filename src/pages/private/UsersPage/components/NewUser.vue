@@ -386,6 +386,22 @@ export default defineComponent({
     const companyStore = useCompanyStore(pinia());
     const organizations = ref<any[]>([]);
 
+    const currentUserRole = computed(() => {
+      try {
+        const raw = localStorage.getItem('user');
+        const u = raw ? JSON.parse(raw) : null;
+        return String(u?.role || '').toUpperCase();
+      } catch {
+        return '';
+      }
+    });
+
+    const defaultRoleForCreator = computed(() => {
+      if (currentUserRole.value === 'SUPERUSER') return 'ADMIN_EMPRESA';
+      if (currentUserRole.value === 'ADMIN_EMPRESA') return 'ADMIN';
+      return 'PROFESIONAL';
+    });
+
     const organizationOptions = computed(() => {
       return organizations.value.map((o: any) => ({
         label: o.name,
@@ -405,11 +421,12 @@ export default defineComponent({
       secondName: '',
       secondSurname: '',
       password: '',
-      role: 'PROFESIONAL',
+      role: defaultRoleForCreator.value,
       status: 'Approved',
       run: '',
       phone: '',
-      companyId: undefined
+      companyId: undefined,
+      organizationId: undefined
     });
 
     const companyOptions = computed(() => {
@@ -428,11 +445,12 @@ export default defineComponent({
         secondName: '',
         secondSurname: '',
         password: '',
-        role: 'PROFESIONAL',
+        role: defaultRoleForCreator.value,
         status: 'Approved',
         run: '',
         phone: '',
-        companyId: undefined
+        companyId: undefined,
+        organizationId: undefined
       };
       showPassword.value = false;
     };
@@ -490,14 +508,7 @@ export default defineComponent({
       }
     });
 
-    const roleOptions = [
-      {
-        label: 'Super Administrador',
-        value: 'SUPERUSER',
-        icon: 'verified_user',
-        iconColor: 'indigo-8',
-        description: 'Acceso corporativo global multisitio (sin residencia fija)'
-      },
+    const allRoleOptions = [
       {
         label: 'Administrador de Empresa',
         value: 'ADMIN_EMPRESA',
@@ -528,6 +539,17 @@ export default defineComponent({
       }
     ];
 
+    const roleOptions = computed(() => {
+      if (props.isEdit) return allRoleOptions;
+      if (currentUserRole.value === 'SUPERUSER') {
+        return allRoleOptions.filter((r) => r.value === 'ADMIN_EMPRESA');
+      }
+      if (currentUserRole.value === 'ADMIN_EMPRESA') {
+        return allRoleOptions.filter((r) => r.value !== 'ADMIN_EMPRESA');
+      }
+      return allRoleOptions.filter((r) => r.value === 'PROFESIONAL' || r.value === 'APODERADO');
+    });
+
     const statusOptions = [
       { label: 'Activo / Aprobado', value: 'Approved' },
       { label: 'Pendiente de Validación', value: 'Pending' },
@@ -535,7 +557,7 @@ export default defineComponent({
     ];
 
     const getSelectedRoleIcon = (roleVal: string | undefined) => {
-      const found = roleOptions.find(r => r.value === roleVal);
+      const found = allRoleOptions.find(r => r.value === roleVal);
       return found ? found.icon : 'admin_panel_settings';
     };
 
