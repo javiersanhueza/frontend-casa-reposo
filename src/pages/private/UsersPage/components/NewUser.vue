@@ -267,8 +267,8 @@
               </q-select>
             </div>
 
-            <!-- Residencia o Sede (Requerida para roles de sede única) -->
-            <div class="col-12 col-sm-6" v-else-if="userForm.role !== 'SUPERUSER'">
+            <!-- Residencia o Sede (solo si no hay una sede activa en la sesión, ej: SUPERUSER) -->
+            <div class="col-12 col-sm-6" v-else-if="showCompanySelect">
               <label class="field-label text-caption text-weight-bold text-grey-8">
                 Residencia / Sede ELEAM <span class="text-negative">*</span>
               </label>
@@ -296,7 +296,7 @@
             </div>
 
             <!-- Banner informativo cuando es Super Usuario -->
-            <div class="col-12" v-else>
+            <div class="col-12" v-else-if="userForm.role === 'SUPERUSER'">
               <div class="global-access-banner q-pa-md rounded-borders row items-center no-wrap">
                 <div class="banner-icon-box flex flex-center q-mr-md">
                   <q-icon name="domain_verification" size="24px" color="indigo-8" />
@@ -409,14 +409,42 @@ export default defineComponent({
     const companyStore = useCompanyStore(pinia());
     const organizations = ref<any[]>([]);
 
-    const currentUserRole = computed(() => {
+    const currentUser = computed(() => {
       try {
         const raw = localStorage.getItem('user');
-        const u = raw ? JSON.parse(raw) : null;
-        return String(u?.role || '').toUpperCase();
+        return raw ? JSON.parse(raw) : null;
       } catch {
-        return '';
+        return null;
       }
+    });
+
+    const currentUserRole = computed(() => String(currentUser.value?.role || '').toUpperCase());
+
+    const sessionCompany = computed(() => {
+      try {
+        const raw = localStorage.getItem('companySelected');
+        if (!raw) return null;
+        const parsed = JSON.parse(raw);
+        if (parsed && typeof parsed === 'object' && parsed.id) {
+          return parsed;
+        }
+        return null;
+      } catch {
+        return null;
+      }
+    });
+
+    const sessionCompanyId = computed<number | undefined>(() => {
+      if (currentUserRole.value === 'SUPERUSER') return undefined;
+      return sessionCompany.value?.id || currentUser.value?.companyId || undefined;
+    });
+
+    const showCompanySelect = computed(() => {
+      if (userForm.value.role === 'SUPERUSER' || userForm.value.role === 'ADMIN_EMPRESA') {
+        return false;
+      }
+      if (sessionCompanyId.value) return false;
+      return companyOptions.value.length > 1;
     });
 
     const defaultRoleForCreator = computed(() => {
@@ -461,6 +489,23 @@ export default defineComponent({
       }));
     });
 
+    const applyDefaultCompany = () => {
+      if (props.isEdit) return;
+      if (
+        userForm.value.role === 'SUPERUSER' ||
+        userForm.value.role === 'ADMIN_EMPRESA'
+      ) {
+        return;
+      }
+      if (sessionCompanyId.value) {
+        userForm.value.companyId = sessionCompanyId.value;
+        return;
+      }
+      if (companyOptions.value.length === 1 && !userForm.value.companyId) {
+        userForm.value.companyId = companyOptions.value[0].value;
+      }
+    };
+
     const resetForm = () => {
       userForm.value = {
         email: '',
@@ -478,6 +523,7 @@ export default defineComponent({
         organizationId: undefined
       };
       showPassword.value = false;
+      applyDefaultCompany();
     };
 
     const closeDialog = () => {
@@ -494,6 +540,14 @@ export default defineComponent({
         if (newRole !== 'PROFESIONAL') {
           userForm.value.specialty = null;
         }
+        applyDefaultCompany();
+      }
+    );
+
+    watch(
+      () => companyOptions.value,
+      () => {
+        applyDefaultCompany();
       }
     );
 
@@ -529,6 +583,7 @@ export default defineComponent({
       if (!companyStore.companies || companyStore.companies.length === 0) {
         await companyStore.getCompaniesForUser();
       }
+      applyDefaultCompany();
       try {
         const res = await apiClient.get('/organizations');
         organizations.value = res.data?.data || [];
@@ -615,6 +670,7 @@ export default defineComponent({
       internalDialogVisible,
       showPassword,
       isSubmitting,
+      showCompanySelect,
       roleOptions,
       specialtyOptions,
       statusOptions,

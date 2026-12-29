@@ -204,10 +204,13 @@
                   {{ user.role === 'SUPERUSER' ? 'Alcance / Cobertura' : 'Sede / Residencia' }}
                 </div>
                 <div class="info-value text-body2 text-weight-bold text-grey-8 ellipsis">
-                  {{ user.role === 'SUPERUSER' ? 'Acceso Corporativo Global' : (user.companyName || 'Residencia Asignada') }}
+                  {{ user.role === 'SUPERUSER' ? 'Acceso Corporativo Global' : (user.companyName || 'Sin asignar') }}
                 </div>
-                <div class="info-sub text-caption text-grey-6 ellipsis">
-                  {{ user.role === 'SUPERUSER' ? 'Multisitio (Todas las residencias)' : (user.commune ? `${user.commune}, ${user.city || 'Santiago'}` : 'Sede Asignada') }}
+                <div
+                  v-if="user.role !== 'SUPERUSER' && user.commune && user.commune !== 'Multisitio'"
+                  class="info-sub text-caption text-grey-6 ellipsis"
+                >
+                  {{ user.city ? `${user.commune}, ${user.city}` : user.commune }}
                 </div>
               </div>
             </div>
@@ -222,13 +225,10 @@
                 <div class="info-value text-body2 text-weight-bold text-grey-8">
                   {{ getPrimaryPhone(user) }}
                 </div>
-                <div class="info-sub text-caption text-grey-6 ellipsis">
-                  Nacionalidad: {{ user.nationality || 'Chilena' }}
-                </div>
               </div>
             </div>
 
-            <!-- Columna 3: Registro y Perfil -->
+            <!-- Columna 3: Fecha de Alta -->
             <div class="col-12 col-sm-4">
               <div class="info-group">
                 <div class="info-label row items-center text-caption text-weight-medium text-grey-6">
@@ -236,10 +236,7 @@
                   Fecha de Alta
                 </div>
                 <div class="info-value text-body2 text-weight-bold text-grey-8">
-                  {{ formatDate(user.dateBirth) }}
-                </div>
-                <div class="info-sub text-caption text-grey-6 ellipsis">
-                  Género: {{ user.gender || 'No especificado' }}
+                  {{ formatDate(user.createdAt || user.dateBirth) }}
                 </div>
               </div>
             </div>

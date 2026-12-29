@@ -113,11 +113,16 @@ export default defineComponent({
       if (role === 'ADMIN_EMPRESA') {
         return [
           {
-            title: 'GESTIÓN DE EMPRESA',
+            title: 'SEDE EN SESIÓN',
             items: [
               { id: 1, to: 'Home', icon: 'space_dashboard', label: 'Panel Principal' },
-              { id: 5, to: 'ResidencesPage', icon: 'corporate_fare', label: 'Mis Sedes' },
               { id: 6, to: 'UsersPage', icon: 'manage_accounts', label: 'Usuarios & Roles' }
+            ]
+          },
+          {
+            title: 'EMPRESA',
+            items: [
+              { id: 5, to: 'ResidencesPage', icon: 'corporate_fare', label: 'Mis Sedes' }
             ]
           }
         ];
