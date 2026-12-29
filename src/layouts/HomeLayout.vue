@@ -19,9 +19,7 @@
           class="row items-center no-wrap cursor-pointer brand-header-link"
           @click="$router.push({ name: 'Home' })"
         >
-          <div class="header-logo-box q-mr-sm flex flex-center">
-            <q-icon name="health_and_safety" color="white" size="22px" />
-          </div>
+          <img src="/favicon.svg" alt="Crozier" class="header-logo-img q-mr-sm" />
           <div>
             <div class="text-subtitle1 text-weight-bolder text-white tracking-wide line-height-tight">
               Crozier
@@ -164,12 +162,12 @@ export default defineComponent({
   }
 }
 
-.header-logo-box {
+.header-logo-img {
   width: 36px;
   height: 36px;
   border-radius: 9px;
-  background: linear-gradient(135deg, #347ab6 0%, #1e40af 100%);
-  box-shadow: 0 2px 8px rgba(37, 99, 235, 0.35);
+  display: block;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.35);
   border: 1px solid rgba(255, 255, 255, 0.2);
 }
 

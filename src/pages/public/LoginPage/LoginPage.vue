@@ -25,9 +25,7 @@
 
           <!-- Logo y Marca -->
           <div class="row items-center q-mb-md">
-            <div class="brand-avatar-box q-mr-sm flex flex-center">
-              <q-icon name="health_and_safety" color="white" size="26px" />
-            </div>
+            <img src="/favicon.svg" alt="Crozier" class="brand-logo-img q-mr-sm" />
             <div>
               <div class="text-h6 text-weight-bolder text-white tracking-wide brand-title">
                 Crozier
@@ -127,9 +125,7 @@
       <div class="col-12 col-md-6 form-section column justify-center">
         <!-- Encabezado Mobile (visible únicamente en pantallas pequeñas) -->
         <div class="lt-md text-center q-mb-md">
-          <div class="mobile-brand-box inline-flex items-center justify-center q-mb-xs">
-            <q-icon name="health_and_safety" size="28px" color="primary" />
-          </div>
+          <img src="/favicon.svg" alt="Crozier" class="mobile-brand-img q-mb-xs" />
           <div class="text-h6 text-weight-bolder text-primary">Crozier</div>
           <div class="text-caption text-grey-7">Gestión Clínica y Residencial</div>
         </div>
@@ -305,14 +301,22 @@ export default defineComponent({
   }
 }
 
-/* Brand Avatar */
-.brand-avatar-box {
-  width: 40px;
-  height: 40px;
+/* Brand Logo */
+.brand-logo-img {
+  width: 42px;
+  height: 42px;
   border-radius: 11px;
-  background: linear-gradient(135deg, #347ab6 0%, #1e40af 100%);
-  box-shadow: 0 4px 14px rgba(37, 99, 235, 0.35);
+  display: block;
+  box-shadow: 0 4px 14px rgba(15, 23, 42, 0.35);
   border: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+.mobile-brand-img {
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  display: inline-block;
+  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.18);
 }
 
 .brand-title {

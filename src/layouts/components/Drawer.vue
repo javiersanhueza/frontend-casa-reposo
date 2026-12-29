@@ -3,9 +3,7 @@
     <!-- Header del Menú Lateral -->
     <div class="drawer-header q-pa-md border-bottom-subtle">
       <div class="row items-center no-wrap">
-        <div class="drawer-brand-icon flex flex-center q-mr-sm">
-          <q-icon name="health_and_safety" color="white" size="22px" />
-        </div>
+        <img src="/favicon.svg" alt="Crozier" class="drawer-brand-img q-mr-sm" />
         <div>
           <div class="text-weight-bolder text-grey-9 text-subtitle2 letter-spacing-title">
             Crozier
@@ -217,12 +215,12 @@ export default defineComponent({
   background-color: #f8fafc;
 }
 
-.drawer-brand-icon {
+.drawer-brand-img {
   width: 38px;
   height: 38px;
   border-radius: 10px;
-  background: linear-gradient(135deg, #347ab6 0%, #1e40af 100%);
-  box-shadow: 0 3px 10px rgba(52, 122, 182, 0.3);
+  display: block;
+  box-shadow: 0 3px 10px rgba(15, 23, 42, 0.22);
 }
 
 .letter-spacing-title {
