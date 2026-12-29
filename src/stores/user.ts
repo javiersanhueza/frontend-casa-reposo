@@ -6,6 +6,7 @@ import { CreateUserPayload, User } from 'src/interfaces/users.interface';
 export interface UserCounts {
   total: number;
   superUser: number;
+  adminEmpresa?: number;
   admin: number;
   clinical: number;
   family: number;
@@ -38,6 +39,7 @@ export const useUserStore = defineStore('user', {
     counts: {
       total: 0,
       superUser: 0,
+      adminEmpresa: 0,
       admin: 0,
       clinical: 0,
       family: 0

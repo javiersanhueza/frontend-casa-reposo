@@ -244,8 +244,31 @@
               </q-select>
             </div>
 
-            <!-- Residencia o Sede (Requerida para todos excepto Super Admin) -->
-            <div class="col-12 col-sm-6" v-if="userForm.role !== 'SUPERUSER'">
+            <!-- Empresa (requerida para ADMIN_EMPRESA) -->
+            <div class="col-12 col-sm-6" v-if="userForm.role === 'ADMIN_EMPRESA'">
+              <label class="field-label text-caption text-weight-bold text-grey-8">
+                Empresa / Grupo Residencial <span class="text-negative">*</span>
+              </label>
+              <q-select
+                outlined
+                dense
+                v-model="userForm.organizationId"
+                :options="organizationOptions"
+                label="Seleccione la empresa"
+                emit-value
+                map-options
+                class="field-input"
+                lazy-rules
+                :rules="[(val: any) => !!val || 'Debe seleccionar una empresa']"
+              >
+                <template v-slot:prepend>
+                  <q-icon name="corporate_fare" size="18px" color="grey-6" />
+                </template>
+              </q-select>
+            </div>
+
+            <!-- Residencia o Sede (Requerida para roles de sede única) -->
+            <div class="col-12 col-sm-6" v-else-if="userForm.role !== 'SUPERUSER'">
               <label class="field-label text-caption text-weight-bold text-grey-8">
                 Residencia / Sede ELEAM <span class="text-negative">*</span>
               </label>
@@ -342,6 +365,7 @@
 import { computed, defineComponent, onMounted, ref, watch } from 'vue';
 import { CreateUserPayload } from 'src/interfaces/users.interface';
 import { useCompanyStore } from 'stores/company';
+import apiClient from 'src/plugins/axios';
 import pinia from 'src/stores';
 
 export default defineComponent({
@@ -360,6 +384,14 @@ export default defineComponent({
     const showPassword = ref(false);
     const isSubmitting = ref(false);
     const companyStore = useCompanyStore(pinia());
+    const organizations = ref<any[]>([]);
+
+    const organizationOptions = computed(() => {
+      return organizations.value.map((o: any) => ({
+        label: o.name,
+        value: o.id
+      }));
+    });
 
     const internalDialogVisible = computed({
       get: () => props.dialogVisible,
@@ -450,6 +482,12 @@ export default defineComponent({
       if (!companyStore.companies || companyStore.companies.length === 0) {
         await companyStore.getCompaniesForUser();
       }
+      try {
+        const res = await apiClient.get('/organizations');
+        organizations.value = res.data?.data || [];
+      } catch (e) {
+        console.error('Error al cargar empresas:', e);
+      }
     });
 
     const roleOptions = [
@@ -461,11 +499,18 @@ export default defineComponent({
         description: 'Acceso corporativo global multisitio (sin residencia fija)'
       },
       {
-        label: 'Administrador de Residencia',
+        label: 'Administrador de Empresa',
+        value: 'ADMIN_EMPRESA',
+        icon: 'corporate_fare',
+        iconColor: 'blue-9',
+        description: 'Gestiona todas las sedes y administradores de su empresa'
+      },
+      {
+        label: 'Administrador de Sede',
         value: 'ADMIN',
         icon: 'shield',
         iconColor: 'primary',
-        description: 'Gestión operativa, administrativa y dotación de la sede'
+        description: 'Gestión operativa, administrativa y dotación de una sede'
       },
       {
         label: 'Equipo Clínico & TENS',
@@ -511,6 +556,7 @@ export default defineComponent({
       roleOptions,
       statusOptions,
       companyOptions,
+      organizationOptions,
       getSelectedRoleIcon,
       closeDialog,
       onSubmit

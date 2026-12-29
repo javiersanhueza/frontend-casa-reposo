@@ -397,6 +397,9 @@ export default defineComponent({
       const superCount = counts.total > 0
         ? counts.superUser
         : list.filter(u => (u.role || '').toUpperCase() === 'SUPERUSER').length;
+      const orgAdminCount = counts.total > 0
+        ? (counts.adminEmpresa ?? 0)
+        : list.filter(u => (u.role || '').toUpperCase() === 'ADMIN_EMPRESA').length;
       const adminCount = counts.total > 0
         ? counts.admin
         : list.filter(u => (u.role || '').toUpperCase() === 'ADMIN').length;
@@ -413,7 +416,8 @@ export default defineComponent({
       return [
         { label: 'Todos', value: 'ALL', icon: 'groups', count: totalCount },
         { label: 'Super Admins', value: 'SUPERUSER', icon: 'verified_user', count: superCount },
-        { label: 'Administradores', value: 'ADMIN', icon: 'shield', count: adminCount },
+        { label: 'Admin Empresa', value: 'ADMIN_EMPRESA', icon: 'corporate_fare', count: orgAdminCount },
+        { label: 'Admin Sede', value: 'ADMIN', icon: 'shield', count: adminCount },
         { label: 'Equipo Clínico', value: 'PROFESIONAL', icon: 'medical_services', count: clinicalCount },
         { label: 'Portal Familiar', value: 'APODERADO', icon: 'family_restroom', count: familyCount },
       ];
@@ -452,8 +456,10 @@ export default defineComponent({
       switch (normalized) {
         case 'SUPERUSER':
           return 'Super Admin';
+        case 'ADMIN_EMPRESA':
+          return 'Admin Empresa';
         case 'ADMIN':
-          return 'Administrador';
+          return 'Admin Sede';
         case 'PROFESIONAL':
           return 'Equipo Clínico';
         case 'TENS':
@@ -472,6 +478,8 @@ export default defineComponent({
       switch (normalized) {
         case 'SUPERUSER':
           return 'verified_user';
+        case 'ADMIN_EMPRESA':
+          return 'corporate_fare';
         case 'ADMIN':
           return 'shield';
         case 'PROFESIONAL':
@@ -490,6 +498,7 @@ export default defineComponent({
       switch (normalized) {
         case 'SUPERUSER':
           return 'border-role-superuser';
+        case 'ADMIN_EMPRESA':
         case 'ADMIN':
           return 'border-role-admin';
         case 'PROFESIONAL':
@@ -508,6 +517,7 @@ export default defineComponent({
       switch (normalized) {
         case 'SUPERUSER':
           return 'avatar-superuser';
+        case 'ADMIN_EMPRESA':
         case 'ADMIN':
           return 'avatar-admin';
         case 'PROFESIONAL':

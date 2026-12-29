@@ -20,45 +20,15 @@
     <!-- Navegación con Scroll -->
     <q-scroll-area class="col fit-scroll">
       <q-list class="q-py-sm">
-        <!-- Grupo 1: Módulos Clínicos -->
-        <div class="drawer-section-title q-px-md q-pt-sm q-pb-xs">
-          CLÍNICA & RESIDENTES
-        </div>
-        <item-component
-          v-for="option in menuClinical"
-          :id="option.id"
-          :key="option.id"
-          :to="option.to"
-          :show="link === option.to"
-          :label="option.label"
-          :icon="option.icon"
-          :set-active="() => setActive(option.to)"
-        />
-
-        <!-- Grupo 2: Administración Local -->
-        <template v-if="menuLocalAdmin.length > 0">
-          <div class="drawer-section-title q-px-md q-pt-md q-pb-xs">
-            ADMINISTRACIÓN DE SEDE
+        <template v-for="(section, sIdx) in visibleSections" :key="section.title">
+          <div
+            class="drawer-section-title q-px-md q-pb-xs"
+            :class="sIdx === 0 ? 'q-pt-sm' : 'q-pt-md'"
+          >
+            {{ section.title }}
           </div>
           <item-component
-            v-for="option in menuLocalAdmin"
-            :id="option.id"
-            :key="option.id"
-            :to="option.to"
-            :show="link === option.to"
-            :label="option.label"
-            :icon="option.icon"
-            :set-active="() => setActive(option.to)"
-          />
-        </template>
-
-        <!-- Grupo 3: Configuraciones Globales (SuperUser / Admin) -->
-        <template v-if="menuGlobalConfig.length > 0">
-          <div class="drawer-section-title q-px-md q-pt-md q-pb-xs">
-            CONFIGURACIÓN GLOBAL
-          </div>
-          <item-component
-            v-for="option in menuGlobalConfig"
+            v-for="option in section.items"
             :id="option.id"
             :key="option.id"
             :to="option.to"
@@ -86,9 +56,18 @@
 
 <script lang="ts">
 import { ref, computed, defineComponent, watch } from 'vue';
-import ItemComponent from 'layouts/components/Item.vue';
-import { Menu } from 'layouts/interfaces';
 import { useRoute } from 'vue-router';
+import ItemComponent from 'layouts/components/Item.vue';
+
+interface DrawerSection {
+  title: string;
+  items: Array<{
+    id: number;
+    to: string;
+    icon: string;
+    label: string;
+  }>;
+}
 
 export default defineComponent({
   name: 'DrawerComponent',
@@ -105,86 +84,114 @@ export default defineComponent({
       }
     );
 
-    const userStr = localStorage.getItem('user');
-    const user = userStr ? JSON.parse(userStr) : null;
-    const userRole = (user?.role || '').toUpperCase();
-    const userRoles = user?.roles || {};
+    const userRole = computed(() => {
+      try {
+        const userStr = localStorage.getItem('user');
+        const user = userStr ? JSON.parse(userStr) : null;
+        return String(user?.role || 'PROFESIONAL').toUpperCase();
+      } catch {
+        return 'PROFESIONAL';
+      }
+    });
 
-    const hasRole = (allowedRoles?: string[]) => {
-      if (!allowedRoles || allowedRoles.length === 0) return true;
-      if (userRole === 'SUPERUSER') return true;
+    const visibleSections = computed<DrawerSection[]>(() => {
+      const role = userRole.value;
 
-      return allowedRoles.some(roleStr => {
-        if (roleStr.toUpperCase() === userRole) return true;
-        if (roleStr.toLowerCase() === 'superuser' && userRole === 'SUPERUSER') return true;
-        if (roleStr.includes(':')) {
-          const [roleKey, roleValue] = roleStr.split(':');
-          return userRoles[roleKey] === roleValue;
+      if (role === 'SUPERUSER') {
+        return [
+          {
+            title: 'PLATAFORMA GLOBAL',
+            items: [
+              { id: 1, to: 'Home', icon: 'space_dashboard', label: 'Panel Principal' },
+              { id: 5, to: 'ResidencesPage', icon: 'apartment', label: 'Red de Residencias' },
+              { id: 6, to: 'UsersPage', icon: 'manage_accounts', label: 'Usuarios & Accesos' }
+            ]
+          },
+          {
+            title: 'SUPERVISIÓN CLÍNICA',
+            items: [
+              { id: 2, to: 'ResidentPage', icon: 'folder_shared', label: 'Residentes & Fichas' }
+            ]
+          }
+        ];
+      }
+
+      if (role === 'ADMIN_EMPRESA') {
+        return [
+          {
+            title: 'CLÍNICA & RESIDENTES',
+            items: [
+              { id: 1, to: 'Home', icon: 'space_dashboard', label: 'Panel Principal' },
+              { id: 2, to: 'ResidentPage', icon: 'folder_shared', label: 'Residentes & Fichas' }
+            ]
+          },
+          {
+            title: 'GESTIÓN DE EMPRESA',
+            items: [
+              { id: 5, to: 'ResidencesPage', icon: 'corporate_fare', label: 'Mis Sedes' },
+              { id: 6, to: 'UsersPage', icon: 'manage_accounts', label: 'Usuarios & Roles' }
+            ]
+          },
+          {
+            title: 'OPERACIÓN',
+            items: [
+              { id: 8, to: 'Employee', icon: 'badge', label: 'Personal & Turnos' },
+              { id: 3, to: 'Areas', icon: 'meeting_room', label: 'Áreas & Pabellones' }
+            ]
+          }
+        ];
+      }
+
+      if (role === 'ADMIN') {
+        return [
+          {
+            title: 'CLÍNICA & RESIDENTES',
+            items: [
+              { id: 1, to: 'Home', icon: 'space_dashboard', label: 'Panel Principal' },
+              { id: 2, to: 'ResidentPage', icon: 'folder_shared', label: 'Residentes & Fichas' }
+            ]
+          },
+          {
+            title: 'ADMINISTRACIÓN DE SEDE',
+            items: [
+              { id: 8, to: 'Employee', icon: 'badge', label: 'Personal & Turnos' },
+              { id: 3, to: 'Areas', icon: 'meeting_room', label: 'Áreas & Pabellones' },
+              { id: 6, to: 'UsersPage', icon: 'manage_accounts', label: 'Usuarios de Sede' }
+            ]
+          }
+        ];
+      }
+
+      if (role === 'APODERADO') {
+        return [
+          {
+            title: 'PORTAL FAMILIAR',
+            items: [
+              { id: 1, to: 'Home', icon: 'space_dashboard', label: 'Inicio' },
+              { id: 2, to: 'ResidentPage', icon: 'family_restroom', label: 'Residentes Vinculados' }
+            ]
+          }
+        ];
+      }
+
+      // PROFESIONAL / TENS / DT
+      return [
+        {
+          title: 'CLÍNICA & RESIDENTES',
+          items: [
+            { id: 1, to: 'Home', icon: 'space_dashboard', label: 'Panel Principal' },
+            { id: 2, to: 'ResidentPage', icon: 'folder_shared', label: 'Residentes & Fichas' }
+          ]
         }
-        return userRoles[roleStr] === true;
-      });
-    };
-
-    // 1. Módulos Clínicos y Asistenciales
-    const rawMenuClinical: Menu[] = [
-      { id: 1, to: 'Home', icon: 'space_dashboard', label: 'Panel Principal' },
-      {
-        id: 2,
-        to: 'ResidentPage',
-        icon: 'folder_shared',
-        label: 'Residentes & Fichas',
-        roles: ['admin', 'profesional', 'apoderado', 'superUser', 'owner:Administrador Residencia', 'owner:Dueño Residencia']
-      }
-    ];
-
-    // 2. Administración Local de la Sede
-    const rawMenuLocalAdmin: Menu[] = [
-      {
-        id: 8,
-        to: 'Employee',
-        icon: 'badge',
-        label: 'Personal & Turnos',
-        roles: ['superUser', 'admin', 'owner:Administrador Residencia', 'owner:Dueño Residencia']
-      },
-      {
-        id: 3,
-        to: 'Areas',
-        icon: 'meeting_room',
-        label: 'Áreas & Pabellones',
-        roles: ['superUser', 'admin', 'owner:Administrador Residencia', 'owner:Dueño Residencia']
-      }
-    ];
-
-    // 3. Configuración Global (Multi-Tenant y Usuarios)
-    const rawMenuGlobalConfig: Menu[] = [
-      {
-        id: 5,
-        to: 'ResidencesPage',
-        icon: 'domain',
-        label: 'Red de Residencias',
-        roles: ['superUser', 'admin']
-      },
-      {
-        id: 6,
-        to: 'UsersPage',
-        icon: 'manage_accounts',
-        label: 'Usuarios & Accesos',
-        roles: ['superUser', 'admin']
-      }
-    ];
-
-    const menuClinical = computed(() => rawMenuClinical.filter(item => hasRole(item.roles)));
-    const menuLocalAdmin = computed(() => rawMenuLocalAdmin.filter(item => hasRole(item.roles)));
-    const menuGlobalConfig = computed(() => rawMenuGlobalConfig.filter(item => hasRole(item.roles)));
+      ];
+    });
 
     const setActive = (to: string) => {
       link.value = to;
     };
 
     return {
-      menuClinical,
-      menuLocalAdmin,
-      menuGlobalConfig,
+      visibleSections,
       link,
       setActive
     };

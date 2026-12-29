@@ -1,129 +1,79 @@
 <template>
   <q-page class="q-pa-md q-pa-lg-lg home-wrapper">
-    <!-- Hero Ejecutivo Crozier -->
-    <div class="hero-banner q-pa-lg q-mb-lg row items-center justify-between q-col-gutter-md">
-      <div class="col-12 col-md-8">
-        <div class="row items-center q-mb-xs">
-          <span class="role-badge">
-            <q-icon :name="roleMeta.icon" size="14px" class="q-mr-xs" />
-            {{ roleMeta.label }}
-          </span>
-          <span class="live-chip q-ml-sm row items-center">
-            <span class="pulse-dot"></span>
-            Red Asistencial Activa
-          </span>
-        </div>
-        <div class="text-h5 text-weight-bolder text-white q-mt-xs">
-          Bienvenido, {{ displayName }}
-        </div>
-        <div class="text-body2 text-blue-1 q-mt-xs">
-          {{ roleMeta.subtitle }}
+    <!-- Encabezado Limpio y Sobrio Crozier (sin doble bloque oscuro) -->
+    <div class="row items-center justify-between q-mb-lg q-col-gutter-sm">
+      <div class="col-12 col-md-auto">
+        <div class="row items-center no-wrap">
+          <div class="page-icon-box q-mr-md flex flex-center shadow-1">
+            <q-icon :name="roleMeta.icon" size="24px" color="white" />
+          </div>
+          <div>
+            <div class="text-h6 text-weight-bolder text-grey-9 page-title">
+              {{ displayName }}
+            </div>
+            <div class="text-caption text-grey-7 page-subtitle">
+              {{ roleMeta.subtitle }}
+            </div>
+          </div>
         </div>
       </div>
 
-      <div class="col-12 col-md-4 row justify-md-end q-gutter-sm">
+      <div class="col-12 col-md-auto row items-center q-gutter-sm">
         <q-btn
-          v-if="userRole !== 'APODERADO'"
-          unelevated
-          no-caps
-          icon="elderly"
-          label="Ver Residentes"
-          class="hero-primary-btn"
-          @click="$router.push({ name: 'ResidentPage' })"
-        />
-        <q-btn
-          v-if="userRole === 'SUPERUSER'"
+          v-if="userRole === 'SUPERUSER' || userRole === 'ADMIN_EMPRESA'"
           outline
           no-caps
-          color="white"
+          color="primary"
           icon="apartment"
-          label="Residencias"
-          class="hero-outline-btn"
+          :label="userRole === 'SUPERUSER' ? 'Red de Residencias' : 'Mis Sedes'"
+          class="header-outline-btn"
           @click="$router.push({ name: 'ResidencesPage' })"
+        />
+        <q-btn
+          unelevated
+          no-caps
+          color="primary"
+          icon="folder_shared"
+          :label="userRole === 'APODERADO' ? 'Ver Residentes' : 'Residentes & Fichas'"
+          class="header-primary-btn"
+          @click="$router.push({ name: 'ResidentPage' })"
         />
       </div>
     </div>
 
-    <!-- Banda de KPIs Principales -->
+    <!-- Banda de KPIs con Ancho Dinámico Sin Huecos -->
     <div class="row q-col-gutter-md q-mb-lg">
-      <div class="col-12 col-sm-6 col-md-3" v-if="userRole === 'SUPERUSER'">
+      <div
+        v-for="kpi in kpiCards"
+        :key="kpi.label"
+        :class="kpiColClass"
+      >
         <q-card class="kpi-card shadow-1" flat>
-          <div class="row items-center no-wrap">
-            <div class="kpi-icon-box bg-blue-1 text-primary q-mr-md flex flex-center">
-              <q-icon name="apartment" size="22px" />
-            </div>
-            <div>
-              <div class="text-caption text-weight-bold text-grey-6 uppercase-kpi">Sedes Activas</div>
-              <div class="text-h5 text-weight-bolder text-grey-9">
-                <q-skeleton v-if="isLoading" type="text" width="36px" />
-                <span v-else>{{ stats.residences }}</span>
-              </div>
-            </div>
-          </div>
-        </q-card>
-      </div>
-
-      <div class="col-12 col-sm-6 col-md-3">
-        <q-card class="kpi-card shadow-1" flat>
-          <div class="row items-center no-wrap">
-            <div class="kpi-icon-box bg-teal-1 text-teal-8 q-mr-md flex flex-center">
-              <q-icon name="elderly" size="22px" />
-            </div>
+          <div class="row items-center justify-between no-wrap">
             <div>
               <div class="text-caption text-weight-bold text-grey-6 uppercase-kpi">
-                {{ userRole === 'APODERADO' ? 'Residentes Vinculados' : 'Residentes Activos' }}
+                {{ kpi.label }}
               </div>
-              <div class="text-h5 text-weight-bolder text-teal-9">
+              <div class="text-h5 text-weight-bolder q-mt-xs" :class="kpi.valueClass">
                 <q-skeleton v-if="isLoading" type="text" width="36px" />
-                <span v-else>{{ stats.residents }}</span>
+                <span v-else>{{ kpi.value }}</span>
               </div>
             </div>
-          </div>
-        </q-card>
-      </div>
-
-      <div class="col-12 col-sm-6 col-md-3" v-if="userRole !== 'APODERADO'">
-        <q-card class="kpi-card shadow-1" flat>
-          <div class="row items-center no-wrap">
-            <div class="kpi-icon-box bg-indigo-1 text-indigo-8 q-mr-md flex flex-center">
-              <q-icon name="medical_services" size="22px" />
-            </div>
-            <div>
-              <div class="text-caption text-weight-bold text-grey-6 uppercase-kpi">Personal / TENS</div>
-              <div class="text-h5 text-weight-bolder text-indigo-9">
-                <q-skeleton v-if="isLoading" type="text" width="36px" />
-                <span v-else>{{ stats.employees }}</span>
-              </div>
-            </div>
-          </div>
-        </q-card>
-      </div>
-
-      <div class="col-12 col-sm-6 col-md-3" v-if="userRole === 'SUPERUSER' || userRole === 'ADMIN'">
-        <q-card class="kpi-card shadow-1" flat>
-          <div class="row items-center no-wrap">
-            <div class="kpi-icon-box bg-blue-1 text-primary q-mr-md flex flex-center">
-              <q-icon name="manage_accounts" size="22px" />
-            </div>
-            <div>
-              <div class="text-caption text-weight-bold text-grey-6 uppercase-kpi">Cuentas Activas</div>
-              <div class="text-h5 text-weight-bolder text-grey-9">
-                <q-skeleton v-if="isLoading" type="text" width="36px" />
-                <span v-else>{{ stats.users }}</span>
-              </div>
+            <div class="kpi-icon-box flex flex-center" :class="kpi.bgClass">
+              <q-icon :name="kpi.icon" size="22px" :class="kpi.iconClass" />
             </div>
           </div>
         </q-card>
       </div>
     </div>
 
-    <!-- Accesos Rápidos por Módulo -->
+    <!-- Accesos Directos por Rol -->
     <div class="row items-center justify-between q-mb-sm">
-      <div class="text-subtitle1 text-weight-bolder text-grey-9">
-        Accesos Directos
+      <div class="text-subtitle2 text-weight-bolder text-grey-9 uppercase-section">
+        Accesos Rápidos
       </div>
       <div class="text-caption text-grey-6">
-        Crozier Clinical OS · Normativa SEREMI / Ley N° 20.584
+        Normativa SEREMI · Ley N° 20.584
       </div>
     </div>
 
@@ -159,7 +109,7 @@
       </div>
     </div>
 
-    <!-- Panel Inferior: Cumplimiento y Estado -->
+    <!-- Resumen de Sesión y Cumplimiento -->
     <div class="row q-col-gutter-md">
       <div class="col-12 col-md-7">
         <q-card flat class="info-panel shadow-1">
@@ -177,7 +127,7 @@
                   <span class="text-caption text-weight-bold text-grey-8">Aislamiento Multi-Sede</span>
                 </div>
                 <div class="text-caption text-grey-6">
-                  Cada cuenta accede únicamente a los residentes, fichas y personal de su establecimiento.
+                  Cada cuenta accede únicamente a los datos autorizados según su rol, empresa y residencia.
                 </div>
               </div>
             </div>
@@ -188,7 +138,7 @@
                   <span class="text-caption text-weight-bold text-grey-8">Ley N° 20.584</span>
                 </div>
                 <div class="text-caption text-grey-6">
-                  Resguardo de confidencialidad de fichas clínicas y acceso en modo solo lectura para apoderados.
+                  Resguardo de confidencialidad de fichas clínicas y acceso en solo lectura para apoderados.
                 </div>
               </div>
             </div>
@@ -201,7 +151,7 @@
           <div class="row items-center q-mb-md">
             <q-icon name="monitor_heart" size="20px" color="teal-8" class="q-mr-sm" />
             <div class="text-subtitle2 text-weight-bolder text-grey-9">
-              Cobertura de la Sesión
+              Resumen de Sesión
             </div>
           </div>
           <div class="q-gutter-y-sm text-body2 text-grey-8">
@@ -257,6 +207,7 @@ export default defineComponent({
 
     const scopeLabel = computed(() => {
       if (userRole.value === 'SUPERUSER') return 'Global Multisitio';
+      if (userRole.value === 'ADMIN_EMPRESA') return 'Todas las Sedes de la Empresa';
       return currentUser.value?.company?.companyName || 'Residencia Asignada';
     });
 
@@ -266,13 +217,19 @@ export default defineComponent({
           return {
             label: 'Super Administrador',
             icon: 'verified_user',
-            subtitle: 'Supervisión corporativa multisitio de residencias ELEAM, usuarios y operación clínica.'
+            subtitle: 'Supervisión global de empresas, residencias ELEAM y seguridad en Crozier Clinical OS.'
+          };
+        case 'ADMIN_EMPRESA':
+          return {
+            label: 'Administrador de Empresa',
+            icon: 'corporate_fare',
+            subtitle: 'Gestión consolidada de todas las sedes, equipos y residentes de tu organización.'
           };
         case 'ADMIN':
           return {
             label: 'Administrador de Sede',
             icon: 'shield',
-            subtitle: 'Gestión operativa de residentes, equipo clínico, áreas y cuentas de su residencia.'
+            subtitle: 'Gestión operativa de residentes, personal, áreas y cuentas de tu residencia.'
           };
         case 'APODERADO':
           return {
@@ -289,6 +246,69 @@ export default defineComponent({
       }
     });
 
+    const kpiCards = computed(() => {
+      const cards: Array<{
+        label: string;
+        value: number;
+        icon: string;
+        bgClass: string;
+        iconClass: string;
+        valueClass: string;
+      }> = [];
+
+      if (userRole.value === 'SUPERUSER' || userRole.value === 'ADMIN_EMPRESA') {
+        cards.push({
+          label: userRole.value === 'SUPERUSER' ? 'Sedes Activas' : 'Mis Sedes',
+          value: stats.value.residences,
+          icon: 'apartment',
+          bgClass: 'bg-blue-1',
+          iconClass: 'text-primary',
+          valueClass: 'text-grey-9'
+        });
+      }
+
+      cards.push({
+        label: userRole.value === 'APODERADO' ? 'Residentes Vinculados' : 'Residentes Activos',
+        value: stats.value.residents,
+        icon: 'elderly',
+        bgClass: 'bg-teal-1',
+        iconClass: 'text-teal-8',
+        valueClass: 'text-teal-9'
+      });
+
+      if (userRole.value !== 'APODERADO') {
+        cards.push({
+          label: 'Personal / TENS',
+          value: stats.value.employees,
+          icon: 'medical_services',
+          bgClass: 'bg-indigo-1',
+          iconClass: 'text-indigo-8',
+          valueClass: 'text-indigo-9'
+        });
+      }
+
+      if (userRole.value === 'SUPERUSER' || userRole.value === 'ADMIN_EMPRESA' || userRole.value === 'ADMIN') {
+        cards.push({
+          label: 'Cuentas Activas',
+          value: stats.value.users,
+          icon: 'manage_accounts',
+          bgClass: 'bg-blue-1',
+          iconClass: 'text-primary',
+          valueClass: 'text-grey-9'
+        });
+      }
+
+      return cards;
+    });
+
+    const kpiColClass = computed(() => {
+      const count = kpiCards.value.length;
+      if (count === 4) return 'col-12 col-sm-6 col-md-3';
+      if (count === 3) return 'col-12 col-sm-6 col-md-4';
+      if (count === 2) return 'col-12 col-sm-6';
+      return 'col-12';
+    });
+
     const quickActions = computed(() => {
       const items: Array<{
         title: string;
@@ -300,7 +320,7 @@ export default defineComponent({
       }> = [];
 
       items.push({
-        title: 'Residentes',
+        title: userRole.value === 'APODERADO' ? 'Residentes Vinculados' : 'Residentes & Fichas',
         description: userRole.value === 'APODERADO'
           ? 'Consulta de fichas vinculadas en solo lectura.'
           : 'Listado, ingreso, antecedentes y fichas clínicas.',
@@ -310,10 +330,10 @@ export default defineComponent({
         colorClass: 'text-teal-8'
       });
 
-      if (userRole.value === 'SUPERUSER') {
+      if (userRole.value === 'SUPERUSER' || userRole.value === 'ADMIN_EMPRESA') {
         items.push({
-          title: 'Residencias & Sedes',
-          description: 'Alta y administración multi-sede de establecimientos ELEAM.',
+          title: userRole.value === 'SUPERUSER' ? 'Red de Residencias' : 'Mis Sedes',
+          description: 'Alta y administración de establecimientos ELEAM.',
           icon: 'apartment',
           route: 'ResidencesPage',
           bgClass: 'bg-blue-1',
@@ -321,10 +341,10 @@ export default defineComponent({
         });
       }
 
-      if (userRole.value === 'SUPERUSER' || userRole.value === 'ADMIN') {
+      if (userRole.value === 'SUPERUSER' || userRole.value === 'ADMIN_EMPRESA' || userRole.value === 'ADMIN') {
         items.push({
-          title: 'Usuarios & Roles',
-          description: 'Gestión de credenciales, permisos y acceso por sede.',
+          title: userRole.value === 'ADMIN' ? 'Usuarios de Sede' : 'Usuarios & Roles',
+          description: 'Gestión de credenciales, permisos y acceso.',
           icon: 'manage_accounts',
           route: 'UsersPage',
           bgClass: 'bg-indigo-1',
@@ -332,9 +352,9 @@ export default defineComponent({
         });
       }
 
-      if (userRole.value !== 'APODERADO') {
+      if (userRole.value === 'ADMIN_EMPRESA' || userRole.value === 'ADMIN') {
         items.push({
-          title: 'Personal / TENS',
+          title: 'Personal & Turnos',
           description: 'Dotación de trabajadores y equipo de cuidado.',
           icon: 'badge',
           route: 'Employee',
@@ -343,9 +363,9 @@ export default defineComponent({
         });
 
         items.push({
-          title: 'Áreas de Residencia',
-          description: 'Organización de zonas, pabellones y unidades.',
-          icon: 'grid_view',
+          title: 'Áreas & Pabellones',
+          description: 'Organización de zonas y unidades residenciales.',
+          icon: 'meeting_room',
           route: 'Areas',
           bgClass: 'bg-teal-1',
           colorClass: 'text-teal-8'
@@ -367,7 +387,7 @@ export default defineComponent({
     const loadDashboardStats = async () => {
       isLoading.value = true;
       try {
-        if (userRole.value === 'SUPERUSER' || userRole.value === 'ADMIN') {
+        if (userRole.value === 'SUPERUSER' || userRole.value === 'ADMIN_EMPRESA' || userRole.value === 'ADMIN') {
           const [compRes, usersRes] = await Promise.all([
             apiClient.post('/companies/pagination', { limit: 1, offset: 0 }).catch(() => null),
             apiClient.post('/users/pagination', { limit: 1, offset: 0 }).catch(() => null)
@@ -400,12 +420,13 @@ export default defineComponent({
 
     return {
       isLoading,
-      stats,
       userRole,
       displayName,
       userEmail,
       scopeLabel,
       roleMeta,
+      kpiCards,
+      kpiColClass,
       quickActions
     };
   }
@@ -418,63 +439,47 @@ export default defineComponent({
   min-height: calc(100vh - 62px);
 }
 
-.hero-banner {
-  background: linear-gradient(135deg, #0f172a 0%, #1e293b 65%, #1e40af 100%);
-  border-radius: 18px;
-  box-shadow: 0 10px 26px rgba(15, 23, 42, 0.14);
+.page-icon-box {
+  width: 46px;
+  height: 46px;
+  min-width: 46px;
+  border-radius: 12px;
+  background: linear-gradient(135deg, #347ab6 0%, #1e40af 100%);
+  box-shadow: 0 4px 12px rgba(52, 122, 182, 0.28);
 }
 
-.role-badge {
-  display: inline-flex;
-  align-items: center;
-  padding: 3px 10px;
-  border-radius: 20px;
-  font-size: 11.5px;
-  font-weight: 700;
-  color: #ffffff;
-  background: rgba(52, 122, 182, 0.45);
-  border: 1px solid rgba(255, 255, 255, 0.2);
+.page-title {
+  font-size: 1.28rem;
+  line-height: 1.2;
 }
 
-.live-chip {
-  padding: 3px 10px;
-  border-radius: 20px;
-  font-size: 11.5px;
-  font-weight: 600;
-  color: #a7f3d0;
-  background: rgba(16, 185, 129, 0.15);
-  border: 1px solid rgba(16, 185, 129, 0.35);
-  gap: 6px;
+.page-subtitle {
+  font-size: 0.84rem;
+  line-height: 1.35;
 }
 
-.pulse-dot {
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background-color: #34d399;
-  box-shadow: 0 0 0 3px rgba(52, 211, 153, 0.25);
-}
-
-.hero-primary-btn {
-  background: linear-gradient(135deg, #347ab6 0%, #2563eb 100%);
-  color: #ffffff;
-  font-weight: 700;
-  border-radius: 10px;
+.header-primary-btn {
   height: 40px;
-  padding: 0 18px;
+  border-radius: 10px;
+  font-weight: 700;
+  font-size: 13px;
+  background: linear-gradient(135deg, #347ab6 0%, #1e40af 100%) !important;
+  box-shadow: 0 4px 12px rgba(37, 99, 235, 0.25);
 }
 
-.hero-outline-btn {
-  border-radius: 10px;
+.header-outline-btn {
   height: 40px;
+  border-radius: 10px;
   font-weight: 600;
+  font-size: 13px;
+  background: #ffffff;
 }
 
 .kpi-card {
   background: #ffffff;
   border: 1px solid #e2e8f0;
   border-radius: 14px;
-  padding: 16px;
+  padding: 16px 18px;
   transition: all 0.2s ease;
 
   &:hover {
@@ -492,6 +497,13 @@ export default defineComponent({
 .uppercase-kpi {
   font-size: 11px;
   letter-spacing: 0.5px;
+}
+
+.uppercase-section {
+  font-size: 12px;
+  letter-spacing: 0.6px;
+  text-transform: uppercase;
+  color: #475569;
 }
 
 .action-card {

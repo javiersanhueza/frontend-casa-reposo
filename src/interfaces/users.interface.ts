@@ -50,8 +50,9 @@ export interface CreateUserPayload {
   password?: string;
   secret?: string;
   role?: string;
+  organizationId?: number | null;
+  companyId?: number | null;
   phone?: string;
   run?: string;
   status?: string;
-  companyId?: number;
 }
