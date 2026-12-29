@@ -22,10 +22,53 @@
         icon="domain_add"
         label="Registrar"
         no-caps
+        :disable="hasReachedSiteLimit"
         class="gt-xs text-weight-bold create-btn"
         @click="dialogVisible = true"
-      />
+      >
+        <q-tooltip v-if="hasReachedSiteLimit">Límite de sedes de tu plan alcanzado</q-tooltip>
+      </q-btn>
     </div>
+
+    <!-- Tarjeta de Plan y Cuota de Sedes (visible para ADMIN_EMPRESA en mobile y desktop) -->
+    <q-card v-if="currentPlan" flat class="plan-quota-card q-mb-md q-mb-md-lg">
+      <div class="row items-center justify-between q-col-gutter-sm">
+        <div class="col-12 col-sm-auto row items-center no-wrap">
+          <div class="plan-icon-box flex flex-center q-mr-md">
+            <q-icon name="workspace_premium" size="22px" color="white" />
+          </div>
+          <div>
+            <div class="row items-center q-gutter-x-xs">
+              <span class="text-caption text-weight-bold text-grey-6 uppercase-kpi">Plan Activo</span>
+              <span v-if="hasReachedSiteLimit" class="limit-badge">Límite alcanzado</span>
+            </div>
+            <div class="text-subtitle1 text-weight-bolder text-grey-9">
+              {{ currentPlan.name }}
+            </div>
+          </div>
+        </div>
+
+        <div class="col-12 col-sm-5 col-md-4">
+          <div class="row items-center justify-between q-mb-xs text-caption">
+            <span class="text-grey-7 text-weight-medium">Sedes utilizadas</span>
+            <span class="text-weight-bolder" :class="hasReachedSiteLimit ? 'text-negative' : 'text-primary'">
+              {{ currentPlan.maxSites ? `${currentPlan.sitesUsed} / ${currentPlan.maxSites}` : `${currentPlan.sitesUsed} · Ilimitadas` }}
+            </span>
+          </div>
+          <q-linear-progress
+            v-if="currentPlan.maxSites"
+            rounded
+            size="8px"
+            :value="siteUsageRatio"
+            :color="siteUsageColor"
+            track-color="grey-3"
+          />
+          <div v-else class="text-caption text-teal-8 text-weight-bold">
+            Puedes crear sedes sin límite
+          </div>
+        </div>
+      </div>
+    </q-card>
 
     <!-- Barra de KPIs Consolidados (2x2 en móvil) -->
     <div class="row q-col-gutter-sm q-col-gutter-md-md q-mb-md q-mb-md-lg">
@@ -95,7 +138,14 @@
 
     <!-- Botón flotante para móvil -->
     <q-page-sticky class="lt-sm" position="bottom-right" :offset="[18, 18]">
-      <q-btn fab icon="add" color="primary" class="mobile-fab" @click="dialogVisible = true" />
+      <q-btn
+        fab
+        icon="add"
+        color="primary"
+        :disable="hasReachedSiteLimit"
+        class="mobile-fab"
+        @click="dialogVisible = true"
+      />
     </q-page-sticky>
 
     <!-- Modal de Creación de Residencia -->
@@ -135,6 +185,26 @@ export default defineComponent({
     const totalResidents = computed(() => residenceStore.totals.residents || 0);
     const totalEmployees = computed(() => residenceStore.totals.employees || 0);
     const totalAdmins = computed(() => residenceStore.totals.admins || 0);
+
+    const currentPlan = computed(() => residenceStore.currentPlan);
+
+    const hasReachedSiteLimit = computed(() => {
+      const plan = currentPlan.value;
+      if (!plan || plan.maxSites === null || plan.maxSites === undefined) return false;
+      return plan.sitesUsed >= plan.maxSites;
+    });
+
+    const siteUsageRatio = computed(() => {
+      const plan = currentPlan.value;
+      if (!plan || !plan.maxSites) return 0;
+      return Math.min(1, plan.sitesUsed / plan.maxSites);
+    });
+
+    const siteUsageColor = computed(() => {
+      if (hasReachedSiteLimit.value) return 'negative';
+      if (siteUsageRatio.value >= 0.75) return 'warning';
+      return 'primary';
+    });
 
     const handleResidenceCreate = async (newCompany: NewCompany, closeDialog: () => void) => {
       try {
@@ -177,6 +247,10 @@ export default defineComponent({
       totalResidents,
       totalEmployees,
       totalAdmins,
+      currentPlan,
+      hasReachedSiteLimit,
+      siteUsageRatio,
+      siteUsageColor,
       handleResidenceCreate
     };
   }
@@ -220,6 +294,32 @@ export default defineComponent({
     transform: translateY(-1px);
     box-shadow: 0 6px 18px rgba(37, 99, 235, 0.4);
   }
+}
+
+.plan-quota-card {
+  background: #ffffff;
+  border: 1px solid #bfdbfe;
+  border-left: 4px solid #347ab6;
+  border-radius: 14px;
+  padding: 14px 18px;
+}
+
+.plan-icon-box {
+  width: 42px;
+  height: 42px;
+  min-width: 42px;
+  border-radius: 11px;
+  background: linear-gradient(135deg, #0f172a 0%, #347ab6 100%);
+}
+
+.limit-badge {
+  font-size: 10.5px;
+  font-weight: 700;
+  padding: 2px 7px;
+  border-radius: 999px;
+  color: #b91c1c;
+  background: #fef2f2;
+  border: 1px solid #fecaca;
 }
 
 .kpi-card {

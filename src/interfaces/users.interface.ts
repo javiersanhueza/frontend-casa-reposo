@@ -14,6 +14,7 @@ export interface User {
   address?: string;
   roles?: UserRoles;
   role?: string;
+  specialty?: string | null;
   companyId?: number;
   companyName?: string;
   run: string;
@@ -50,6 +51,7 @@ export interface CreateUserPayload {
   password?: string;
   secret?: string;
   role?: string;
+  specialty?: string | null;
   organizationId?: number | null;
   companyId?: number | null;
   phone?: string;

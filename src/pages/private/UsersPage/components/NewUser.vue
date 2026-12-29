@@ -312,6 +312,29 @@
               </div>
             </div>
 
+            <!-- Especialidad / Cargo Clínico (solo para PROFESIONAL) -->
+            <div class="col-12 col-sm-6" v-if="userForm.role === 'PROFESIONAL'">
+              <label class="field-label text-caption text-weight-bold text-grey-8">
+                Especialidad / Cargo <span class="text-negative">*</span>
+              </label>
+              <q-select
+                outlined
+                dense
+                v-model="userForm.specialty"
+                :options="specialtyOptions"
+                emit-value
+                map-options
+                placeholder="Seleccione especialidad"
+                class="field-input"
+                lazy-rules
+                :rules="[(val: any) => !!val || 'Seleccione una especialidad']"
+              >
+                <template v-slot:prepend>
+                  <q-icon name="medical_information" size="18px" color="grey-6" />
+                </template>
+              </q-select>
+            </div>
+
             <!-- Estado de Cuenta -->
             <div class="col-12 col-sm-6">
               <label class="field-label text-caption text-weight-bold text-grey-8">
@@ -422,6 +445,7 @@ export default defineComponent({
       secondSurname: '',
       password: '',
       role: defaultRoleForCreator.value,
+      specialty: null,
       status: 'Approved',
       run: '',
       phone: '',
@@ -446,6 +470,7 @@ export default defineComponent({
         secondSurname: '',
         password: '',
         role: defaultRoleForCreator.value,
+        specialty: null,
         status: 'Approved',
         run: '',
         phone: '',
@@ -466,6 +491,9 @@ export default defineComponent({
         if (newRole === 'SUPERUSER') {
           userForm.value.companyId = undefined;
         }
+        if (newRole !== 'PROFESIONAL') {
+          userForm.value.specialty = null;
+        }
       }
     );
 
@@ -484,6 +512,7 @@ export default defineComponent({
             secondSurname: val.secondSurname || '',
             password: '',
             role: roleUpper,
+            specialty: roleUpper === 'PROFESIONAL' ? (val.specialty || null) : null,
             companyId: roleUpper === 'SUPERUSER' ? undefined : (val.companyId || undefined),
             status: val.stateUser || val.status || 'Approved',
             run: val.run || '',
@@ -550,6 +579,17 @@ export default defineComponent({
       return allRoleOptions.filter((r) => r.value === 'PROFESIONAL' || r.value === 'APODERADO');
     });
 
+    const specialtyOptions = [
+      { label: 'Médico/a', value: 'MEDICO' },
+      { label: 'Enfermero/a', value: 'ENFERMERO' },
+      { label: 'TENS', value: 'TENS' },
+      { label: 'Dirección Técnica', value: 'DIRECCION_TECNICA' },
+      { label: 'Kinesiólogo/a', value: 'KINESIOLOGO' },
+      { label: 'Nutricionista', value: 'NUTRICIONISTA' },
+      { label: 'Terapeuta Ocupacional', value: 'TERAPEUTA_OCUPACIONAL' },
+      { label: 'Cuidador/a', value: 'CUIDADOR' }
+    ];
+
     const statusOptions = [
       { label: 'Activo / Aprobado', value: 'Approved' },
       { label: 'Pendiente de Validación', value: 'Pending' },
@@ -576,6 +616,7 @@ export default defineComponent({
       showPassword,
       isSubmitting,
       roleOptions,
+      specialtyOptions,
       statusOptions,
       companyOptions,
       organizationOptions,

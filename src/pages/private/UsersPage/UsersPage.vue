@@ -192,6 +192,7 @@ export default defineComponent({
             name: fullName,
             email: userData.email,
             role: roleUpper,
+            specialty: roleUpper === 'PROFESIONAL' ? (userData.specialty || null) : null,
             status: userData.status,
             phone: userData.phone,
             run: userData.run,

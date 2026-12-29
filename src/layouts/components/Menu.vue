@@ -31,8 +31,8 @@
                 <div class="text-weight-bolder text-subtitle2 text-grey-9 ellipsis">
                   {{ userDisplayName }}
                 </div>
-                <div class="text-caption text-grey-6 ellipsis">
-                  {{ user?.email || 'usuario@casareposo.cl' }}
+                <div class="text-caption text-grey-6 ellipsis" v-if="user?.email">
+                  {{ user.email }}
                 </div>
               </div>
             </div>
@@ -91,6 +91,7 @@
 import { defineComponent, ref, computed, onMounted, onBeforeUnmount } from 'vue';
 import { useRouter } from 'vue-router';
 import { Menu } from 'layouts/interfaces';
+import apiClient from 'src/plugins/axios';
 
 export default defineComponent({
   name: 'MenuComponent',
@@ -107,8 +108,26 @@ export default defineComponent({
       user.value = freshUserStr ? JSON.parse(freshUserStr) : null;
     };
 
-    onMounted(() => {
+    onMounted(async () => {
       window.addEventListener('user-profile-updated', syncUser);
+      if (user.value && !user.value.email) {
+        try {
+          const res = await apiClient.get('/users/profile');
+          const profile = res.data?.data;
+          if (profile) {
+            const merged = {
+              ...user.value,
+              name: profile.fullName || user.value.name,
+              email: profile.email,
+              role: profile.role || user.value.role
+            };
+            user.value = merged;
+            localStorage.setItem('user', JSON.stringify(merged));
+          }
+        } catch {
+          // silencioso si no hay sesión válida
+        }
+      }
     });
 
     onBeforeUnmount(() => {
@@ -134,19 +153,24 @@ export default defineComponent({
     });
 
     const userRoleInfo = computed(() => {
-      const roleStr = (user.value?.role || '').toUpperCase();
-      const roles = user.value?.roles || {};
+      const roleStr = String(user.value?.role || '').toUpperCase();
 
-      if (roleStr === 'SUPERUSER' || roles.superUser) {
-        return { label: 'Super Admin Global', color: 'indigo-8' };
+      if (roleStr === 'SUPERUSER') {
+        return { label: 'Super Administrador', color: 'indigo-8' };
       }
-      if (roleStr === 'ADMIN' || roles.admin) {
+      if (roleStr === 'ADMIN_EMPRESA') {
+        return { label: 'Administrador de Empresa', color: 'blue-9' };
+      }
+      if (roleStr === 'ADMIN') {
         return { label: 'Administrador de Sede', color: 'primary' };
       }
-      if (roleStr === 'APODERADO' || roles.apoderado) {
-        return { label: 'Portal Familiar', color: 'purple-7' };
+      if (roleStr === 'PROFESIONAL' || roleStr === 'TENS' || roleStr === 'DT') {
+        return { label: 'Equipo Clínico', color: 'teal-8' };
       }
-      return { label: 'Equipo Clínico / DT', color: 'teal-8' };
+      if (roleStr === 'APODERADO') {
+        return { label: 'Familiar o Apoderado', color: 'purple-7' };
+      }
+      return { label: 'Usuario', color: 'grey-7' };
     });
 
     const logOut = () => {
@@ -155,10 +179,10 @@ export default defineComponent({
     };
 
     const menuConfigUser = computed<Menu[]>(() => {
-      const isSuper = user.value?.role === 'SUPERUSER' || user.value?.roles?.superUser;
+      const roleStr = String(user.value?.role || '').toUpperCase();
       const list: Menu[] = [];
 
-      if (!isSuper) {
+      if (roleStr === 'ADMIN_EMPRESA') {
         list.push({
           id: 1,
           to: 'ChangeCompany',

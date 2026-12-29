@@ -141,7 +141,7 @@
                 <!-- Chip de Rol -->
                 <span :class="['role-chip', getRoleChipClass(user.role)]">
                   <q-icon :name="getRoleIcon(user.role)" size="13px" class="q-mr-xs" />
-                  {{ getRoleLabel(user.role) }}
+                  {{ getRoleLabel(user.role, user.specialty) }}
                 </span>
                 <!-- Estado Activo / Aprobado -->
                 <span class="status-indicator row items-center" :class="getStatusClass(user.stateUser || user.status)">
@@ -499,7 +499,21 @@ export default defineComponent({
 
     const formatDate = (dateString: any) => (dateString ? date.formatDate(dateString, 'DD/MM/YYYY') : 'Fecha no reg.');
 
-    const getRoleLabel = (role: string | undefined) => {
+    const getSpecialtyLabel = (specialty: string | null | undefined) => {
+      switch ((specialty || '').toUpperCase()) {
+        case 'MEDICO': return 'Médico/a';
+        case 'ENFERMERO': return 'Enfermero/a';
+        case 'TENS': return 'TENS';
+        case 'DIRECCION_TECNICA': return 'Dirección Técnica';
+        case 'KINESIOLOGO': return 'Kinesiólogo/a';
+        case 'NUTRICIONISTA': return 'Nutricionista';
+        case 'TERAPEUTA_OCUPACIONAL': return 'Terapeuta Ocupacional';
+        case 'CUIDADOR': return 'Cuidador/a';
+        default: return '';
+      }
+    };
+
+    const getRoleLabel = (role: string | undefined, specialty?: string | null) => {
       const normalized = (role || '').toUpperCase();
       switch (normalized) {
         case 'SUPERUSER':
@@ -508,8 +522,10 @@ export default defineComponent({
           return 'Admin Empresa';
         case 'ADMIN':
           return 'Admin Sede';
-        case 'PROFESIONAL':
-          return 'Equipo Clínico';
+        case 'PROFESIONAL': {
+          const spec = getSpecialtyLabel(specialty);
+          return spec || 'Equipo Clínico';
+        }
         case 'TENS':
           return 'TENS & Cuidados';
         case 'DT':

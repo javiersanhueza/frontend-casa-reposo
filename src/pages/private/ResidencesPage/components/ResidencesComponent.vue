@@ -3,13 +3,33 @@
     <!-- Barra de Herramientas -->
     <div class="toolbar-wrapper q-pa-md">
       <div class="row items-center justify-between q-col-gutter-sm">
-        <div class="col-12 col-sm-auto">
-          <div class="text-subtitle2 text-weight-bold text-grey-9 row items-center">
-            <q-icon name="domain" size="18px" color="primary" class="q-mr-xs" />
-            Directorio de Establecimientos
-            <q-badge color="blue-1" text-color="primary" rounded class="q-ml-sm text-weight-bolder">
-              {{ residencesList.length }}
-            </q-badge>
+        <div class="col-12 col-md-auto">
+          <div class="row items-center q-gutter-xs">
+            <q-btn
+              v-for="opt in statusFilterOptions"
+              :key="opt.value"
+              unelevated
+              no-caps
+              dense
+              :color="selectedStatus === opt.value ? 'primary' : 'white'"
+              :text-color="selectedStatus === opt.value ? 'white' : 'grey-8'"
+              :class="[
+                'filter-pill',
+                selectedStatus === opt.value ? 'filter-pill-active' : 'filter-pill-inactive'
+              ]"
+              @click="selectedStatus = opt.value"
+            >
+              <q-icon :name="opt.icon" size="15px" class="q-mr-xs" />
+              <span class="text-weight-medium">{{ opt.label }}</span>
+              <q-badge
+                :color="selectedStatus === opt.value ? 'white' : 'grey-3'"
+                :text-color="selectedStatus === opt.value ? 'primary' : 'grey-8'"
+                rounded
+                class="q-ml-xs text-weight-bolder count-badge"
+              >
+                {{ opt.count }}
+              </q-badge>
+            </q-btn>
           </div>
         </div>
 
@@ -84,9 +104,9 @@
     </div>
 
     <!-- Grid de Tarjetas Ejecutivas -->
-    <div v-else-if="residencesList.length > 0" class="row q-col-gutter-md q-pa-md">
+    <div v-else-if="filteredResidences.length > 0" class="row q-col-gutter-md q-pa-md">
       <div
-        v-for="residence in residencesList"
+        v-for="residence in filteredResidences"
         :key="residence.companyId"
         class="col-12 col-md-6 col-lg-4"
       >
@@ -140,9 +160,12 @@
           <!-- Información Operativa -->
           <div class="q-pa-md residence-card-body">
             <div class="row items-center justify-between q-mb-sm">
-              <span class="status-indicator row items-center">
+              <span
+                class="status-indicator row items-center"
+                :class="getStatusClass(residence.status)"
+              >
                 <span class="status-dot"></span>
-                <span>Operativa</span>
+                <span>{{ getStatusLabel(residence.status) }}</span>
               </span>
             </div>
 
@@ -201,23 +224,25 @@
       <div class="text-body2 text-grey-6 q-mb-md max-width-text q-mx-auto">
         {{ searchQuery
           ? `No existen sedes que coincidan con "${searchQuery}".`
-          : 'Aún no hay residencias registradas.' }}
+          : selectedStatus !== 'ALL'
+            ? 'No existen residencias con el estado seleccionado.'
+            : 'Aún no hay residencias registradas.' }}
       </div>
       <q-btn
-        v-if="searchQuery"
+        v-if="searchQuery || selectedStatus !== 'ALL'"
         outline
         color="primary"
         no-caps
         icon="filter_alt_off"
-        label="Limpiar Búsqueda"
-        @click="onSearchClear"
+        label="Limpiar Filtros"
+        @click="clearFilters"
       />
     </div>
 
     <!-- Pie de Paginación -->
     <div class="pagination-footer q-px-md q-py-sm row items-center justify-between">
       <div class="text-caption text-grey-7">
-        Mostrando <span class="text-weight-bold text-grey-9">{{ residencesList.length }}</span> residencias
+        Mostrando <span class="text-weight-bold text-grey-9">{{ filteredResidences.length }}</span> residencias
       </div>
       <pagination-controls
         v-if="residencesList.length > 0"
@@ -312,6 +337,7 @@ export default defineComponent({
     const route = useRoute();
     const router = useRouter();
     const searchQuery = ref('');
+    const selectedStatus = ref<'ALL' | 'Approved' | 'Pending' | 'Blocked'>('ALL');
 
     const isSuperUser = computed(() => {
       try {
@@ -344,6 +370,54 @@ export default defineComponent({
     const residenceToDelete = ref<any>(null);
 
     const residencesList = computed(() => residenceStore.residences || []);
+
+    const normalizeStatus = (status?: string | null) => status || 'Approved';
+
+    const statusFilterOptions = computed(() => {
+      const list = residencesList.value;
+      return [
+        { label: 'Todas', value: 'ALL' as const, icon: 'apartment', count: list.length },
+        {
+          label: 'Operativas',
+          value: 'Approved' as const,
+          icon: 'check_circle',
+          count: list.filter((r: any) => normalizeStatus(r.status) === 'Approved').length
+        },
+        {
+          label: 'Implementación',
+          value: 'Pending' as const,
+          icon: 'pending',
+          count: list.filter((r: any) => normalizeStatus(r.status) === 'Pending').length
+        },
+        {
+          label: 'Inactivas',
+          value: 'Blocked' as const,
+          icon: 'block',
+          count: list.filter((r: any) => normalizeStatus(r.status) === 'Blocked').length
+        }
+      ];
+    });
+
+    const filteredResidences = computed(() => {
+      if (selectedStatus.value === 'ALL') return residencesList.value;
+      return residencesList.value.filter(
+        (r: any) => normalizeStatus(r.status) === selectedStatus.value
+      );
+    });
+
+    const getStatusLabel = (status?: string | null) => {
+      const s = normalizeStatus(status);
+      if (s === 'Pending') return 'Implementación';
+      if (s === 'Blocked') return 'Inactiva';
+      return 'Operativa';
+    };
+
+    const getStatusClass = (status?: string | null) => {
+      const s = normalizeStatus(status);
+      if (s === 'Pending') return 'status-pending';
+      if (s === 'Blocked') return 'status-blocked';
+      return 'status-active';
+    };
     const currentRowsPerPage = computed(() => residenceStore.limit);
     const totalPages = computed(() => residenceStore.totalPage || 1);
 
@@ -404,6 +478,13 @@ export default defineComponent({
       searchQuery.value = '';
       residenceStore.$patch({ offset: 0 });
       await refreshData();
+    };
+
+    const clearFilters = async () => {
+      selectedStatus.value = 'ALL';
+      if (searchQuery.value) {
+        await onSearchClear();
+      }
     };
 
     const changePage = async (newPage: number) => {
@@ -505,6 +586,11 @@ export default defineComponent({
 
     return {
       searchQuery,
+      selectedStatus,
+      statusFilterOptions,
+      filteredResidences,
+      getStatusLabel,
+      getStatusClass,
       isSuperUser,
       organizationOptions,
       activeOrgId,
@@ -524,6 +610,7 @@ export default defineComponent({
       refreshData,
       onSearchChange,
       onSearchClear,
+      clearFilters,
       changePage,
       changeRowsPerPage,
       openResidenceDetails,
@@ -544,6 +631,29 @@ export default defineComponent({
 
 .toolbar-wrapper {
   background: #ffffff;
+}
+
+.filter-pill {
+  border-radius: 20px;
+  padding: 4px 12px;
+  font-size: 12.5px;
+}
+
+.filter-pill-inactive {
+  background: #f1f5f9 !important;
+  color: #475569 !important;
+  border: 1px solid #e2e8f0;
+}
+
+.filter-pill-active {
+  background: #347ab6 !important;
+  color: #ffffff !important;
+  box-shadow: 0 2px 8px rgba(52, 122, 182, 0.3);
+}
+
+.count-badge {
+  font-size: 11px;
+  padding: 2px 6px;
 }
 
 .org-select {
@@ -639,15 +749,41 @@ export default defineComponent({
   font-weight: 600;
   padding: 2px 8px;
   border-radius: 12px;
-  background: #f0fdf4;
-  color: #15803d;
 
   .status-dot {
     width: 6px;
     height: 6px;
     border-radius: 50%;
+  }
+}
+
+.status-active {
+  background: #f0fdf4;
+  color: #15803d;
+
+  .status-dot {
     background-color: #22c55e;
     box-shadow: 0 0 0 2px rgba(34, 197, 94, 0.25);
+  }
+}
+
+.status-pending {
+  background: #fffbeb;
+  color: #b45309;
+
+  .status-dot {
+    background-color: #f59e0b;
+    box-shadow: 0 0 0 2px rgba(245, 158, 11, 0.25);
+  }
+}
+
+.status-blocked {
+  background: #fef2f2;
+  color: #b91c1c;
+
+  .status-dot {
+    background-color: #ef4444;
+    box-shadow: 0 0 0 2px rgba(239, 68, 68, 0.25);
   }
 }
 

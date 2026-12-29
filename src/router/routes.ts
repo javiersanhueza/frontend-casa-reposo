@@ -55,7 +55,7 @@ const routes: RouteRecordRaw[] = [
         name: 'ResidentPage',
         meta: {
           isProtectedRoute: true,
-          allowedRoles: ['ADMIN_EMPRESA', 'ADMIN', 'PROFESIONAL', 'APODERADO']
+          allowedRoles: ['ADMIN', 'PROFESIONAL', 'APODERADO']
         }
       },
       {

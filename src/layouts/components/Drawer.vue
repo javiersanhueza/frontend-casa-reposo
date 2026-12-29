@@ -113,24 +113,11 @@ export default defineComponent({
       if (role === 'ADMIN_EMPRESA') {
         return [
           {
-            title: 'CLÍNICA & RESIDENTES',
-            items: [
-              { id: 1, to: 'Home', icon: 'space_dashboard', label: 'Panel Principal' },
-              { id: 2, to: 'ResidentPage', icon: 'folder_shared', label: 'Residentes & Fichas' }
-            ]
-          },
-          {
             title: 'GESTIÓN DE EMPRESA',
             items: [
+              { id: 1, to: 'Home', icon: 'space_dashboard', label: 'Panel Principal' },
               { id: 5, to: 'ResidencesPage', icon: 'corporate_fare', label: 'Mis Sedes' },
               { id: 6, to: 'UsersPage', icon: 'manage_accounts', label: 'Usuarios & Roles' }
-            ]
-          },
-          {
-            title: 'OPERACIÓN',
-            items: [
-              { id: 8, to: 'Employee', icon: 'badge', label: 'Personal & Turnos' },
-              { id: 3, to: 'Areas', icon: 'meeting_room', label: 'Áreas & Pabellones' }
             ]
           }
         ];

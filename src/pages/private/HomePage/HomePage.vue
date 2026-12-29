@@ -31,17 +31,17 @@
         />
         <q-btn
           v-if="userRole === 'SUPERUSER' || userRole === 'ADMIN_EMPRESA'"
-          :outline="userRole !== 'SUPERUSER'"
-          :unelevated="userRole === 'SUPERUSER'"
+          :outline="userRole !== 'SUPERUSER' && userRole !== 'ADMIN_EMPRESA'"
+          :unelevated="userRole === 'SUPERUSER' || userRole === 'ADMIN_EMPRESA'"
           no-caps
           color="primary"
           icon="apartment"
           :label="userRole === 'SUPERUSER' ? 'Residencias' : 'Mis Sedes'"
-          :class="userRole === 'SUPERUSER' ? 'header-primary-btn' : 'header-outline-btn'"
+          class="header-primary-btn"
           @click="$router.push({ name: 'ResidencesPage' })"
         />
         <q-btn
-          v-if="userRole !== 'SUPERUSER'"
+          v-if="userRole !== 'SUPERUSER' && userRole !== 'ADMIN_EMPRESA'"
           unelevated
           no-caps
           color="primary"
@@ -181,6 +181,19 @@
               <span class="text-caption text-grey-6">Alcance operativo</span>
               <span class="text-caption text-weight-bold text-primary">{{ scopeLabel }}</span>
             </div>
+            <template v-if="userRole === 'ADMIN_EMPRESA' && currentPlan">
+              <q-separator />
+              <div class="row items-center justify-between">
+                <span class="text-caption text-grey-6">Plan activo</span>
+                <span class="text-caption text-weight-bold text-indigo-8">{{ currentPlan.name }}</span>
+              </div>
+              <div class="row items-center justify-between">
+                <span class="text-caption text-grey-6">Sedes permitidas</span>
+                <span class="text-caption text-weight-bold" :class="currentPlan.maxSites && currentPlan.sitesUsed >= currentPlan.maxSites ? 'text-negative' : 'text-teal-8'">
+                  {{ currentPlan.maxSites ? `${currentPlan.sitesUsed} / ${currentPlan.maxSites} usadas` : `${currentPlan.sitesUsed} · Ilimitadas` }}
+                </span>
+              </div>
+            </template>
           </div>
         </q-card>
       </div>
@@ -197,6 +210,12 @@ export default defineComponent({
 
   setup() {
     const isLoading = ref(false);
+    const currentPlan = ref<{
+      id: number;
+      name: string;
+      maxSites: number | null;
+      sitesUsed: number;
+    } | null>(null);
     const stats = ref({
       residences: 0,
       residents: 0,
@@ -235,7 +254,7 @@ export default defineComponent({
           return {
             label: 'Administrador de Empresa',
             icon: 'corporate_fare',
-            subtitle: 'Gestión consolidada de todas las sedes, equipos y residentes de tu organización.'
+            subtitle: 'Gestión consolidada de sedes, planes y usuarios de tu organización.'
           };
         case 'ADMIN':
           return {
@@ -331,7 +350,7 @@ export default defineComponent({
         colorClass: string;
       }> = [];
 
-      if (userRole.value !== 'SUPERUSER') {
+      if (userRole.value !== 'SUPERUSER' && userRole.value !== 'ADMIN_EMPRESA') {
         items.push({
           title: userRole.value === 'APODERADO' ? 'Residentes Vinculados' : 'Residentes & Fichas',
           description: userRole.value === 'APODERADO'
@@ -377,7 +396,7 @@ export default defineComponent({
         });
       }
 
-      if (userRole.value === 'ADMIN_EMPRESA' || userRole.value === 'ADMIN') {
+      if (userRole.value === 'ADMIN') {
         items.push({
           title: 'Personal & Turnos',
           description: 'Dotación de trabajadores y equipo de cuidado.',
@@ -424,6 +443,9 @@ export default defineComponent({
             stats.value.residents = totals.residents || 0;
             stats.value.employees = totals.employees || 0;
           }
+          if (compRes?.data?.data?.plan) {
+            currentPlan.value = compRes.data.data.plan;
+          }
           const userCounts = usersRes?.data?.data?.counts;
           if (userCounts) {
             stats.value.users = userCounts.total || 0;
@@ -445,6 +467,7 @@ export default defineComponent({
 
     return {
       isLoading,
+      currentPlan,
       userRole,
       displayName,
       userEmail,

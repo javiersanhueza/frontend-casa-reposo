@@ -11,6 +11,15 @@ export interface ResidenceTotals {
   admins: number;
 }
 
+export interface OrganizationPlanSummary {
+  id: number;
+  name: string;
+  maxSites: number | null;
+  maxResidents: number | null;
+  sitesUsed: number;
+  residentsUsed: number;
+}
+
 interface ResidenceState {
   residences: Company[] | null;
   residence: Company | null;
@@ -22,6 +31,7 @@ interface ResidenceState {
   searchFilter: string;
   activeOrganizationId: number | null;
   totals: ResidenceTotals;
+  currentPlan: OrganizationPlanSummary | null;
 }
 
 export const useResidenceStore = defineStore('residence', {
@@ -35,6 +45,7 @@ export const useResidenceStore = defineStore('residence', {
     totalPage: null,
     searchFilter: '',
     activeOrganizationId: null,
+    currentPlan: null,
     totals: {
       residences: 0,
       residents: 0,
@@ -58,6 +69,7 @@ export const useResidenceStore = defineStore('residence', {
             count: number;
             rows: Company[];
             totals?: ResidenceTotals;
+            plan?: OrganizationPlanSummary | null;
           };
           statusCode: number;
           send: string;
@@ -79,6 +91,9 @@ export const useResidenceStore = defineStore('residence', {
 
         if (response.data.data.totals) {
           this.totals = response.data.data.totals;
+        }
+        if (response.data.data.plan !== undefined) {
+          this.currentPlan = response.data.data.plan;
         }
       } catch (error) {
         console.log('Error en getResidencesPagination', error);
