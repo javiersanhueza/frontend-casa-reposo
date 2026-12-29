@@ -37,53 +37,56 @@
 
         <!-- Buscador y Acciones -->
         <div class="col-12 col-md-auto">
-          <div class="row items-center q-gutter-sm no-wrap">
-            <q-select
-              v-if="isSuperUser"
-              outlined
-              dense
-              clearable
-              emit-value
-              map-options
-              v-model="selectedOrgId"
-              :options="organizationOptions"
-              placeholder="Todas las empresas"
-              class="org-select"
-              @update:model-value="onOrgFilterChange"
-            >
-              <template v-slot:prepend>
-                <q-icon name="corporate_fare" size="18px" color="grey-6" />
-              </template>
-            </q-select>
+          <div class="row items-center q-col-gutter-sm">
+            <div class="col-12 col-sm-auto" v-if="isSuperUser">
+              <q-select
+                outlined
+                dense
+                clearable
+                emit-value
+                map-options
+                v-model="selectedOrgId"
+                :options="organizationOptions"
+                placeholder="Todas las empresas"
+                class="org-select full-width"
+                @update:model-value="onOrgFilterChange"
+              >
+                <template v-slot:prepend>
+                  <q-icon name="corporate_fare" size="18px" color="grey-6" />
+                </template>
+              </q-select>
+            </div>
 
-            <q-input
-              outlined
-              dense
-              debounce="400"
-              v-model="searchQuery"
-              placeholder="Buscar por nombre, RUN, correo..."
-              class="search-input"
-              clearable
-              @update:model-value="onSearchChange"
-              @clear="onSearchClear"
-            >
-              <template v-slot:prepend>
-                <q-icon name="search" size="18px" color="grey-6" />
-              </template>
-            </q-input>
+            <div class="col row items-center no-wrap q-gutter-xs">
+              <q-input
+                outlined
+                dense
+                debounce="400"
+                v-model="searchQuery"
+                placeholder="Buscar por nombre, RUN, correo..."
+                class="search-input col"
+                clearable
+                @update:model-value="onSearchChange"
+                @clear="onSearchClear"
+              >
+                <template v-slot:prepend>
+                  <q-icon name="search" size="18px" color="grey-6" />
+                </template>
+              </q-input>
 
-            <q-btn
-              flat
-              round
-              dense
-              color="primary"
-              icon="refresh"
-              :loading="isLoading"
-              @click="refreshData"
-              class="refresh-btn"
-            >
-              <q-tooltip>Actualizar listado</q-tooltip>
-            </q-btn>
+              <q-btn
+                flat
+                round
+                dense
+                color="primary"
+                icon="refresh"
+                :loading="isLoading"
+                @click="refreshData"
+                class="refresh-btn"
+              >
+                <q-tooltip>Actualizar</q-tooltip>
+              </q-btn>
+            </div>
           </div>
         </div>
       </div>

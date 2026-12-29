@@ -20,13 +20,8 @@
           @click="$router.push({ name: 'Home' })"
         >
           <img src="/favicon.svg" alt="Crozier" class="header-logo-img q-mr-sm" />
-          <div>
-            <div class="text-subtitle1 text-weight-bolder text-white tracking-wide line-height-tight">
-              Crozier
-            </div>
-            <div class="header-badge-tag text-teal-3 text-weight-bold">
-              CLINICAL OS
-            </div>
+          <div class="text-subtitle1 text-weight-bolder text-white tracking-wide">
+            Crozier
           </div>
         </div>
 
@@ -41,8 +36,8 @@
           <span class="text-caption text-weight-medium text-blue-1">Sistema en línea</span>
         </div>
 
-        <!-- Indicador de Sede / Alcance Multi-Residencia -->
-        <div class="row items-center no-wrap q-mr-sm">
+        <!-- Indicador de Sede / Alcance Multi-Residencia (oculto en móvil para evitar saturar header) -->
+        <div class="gt-xs row items-center no-wrap q-mr-sm">
           <q-chip
             v-if="isSuperUser"
             color="indigo-9"

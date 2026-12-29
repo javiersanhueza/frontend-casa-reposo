@@ -22,14 +22,14 @@
         icon="person_add"
         label="Registrar"
         no-caps
-        class="text-weight-bold create-user-btn"
+        class="gt-xs text-weight-bold create-user-btn"
         @click="openCreateDialog"
       />
     </div>
 
-    <!-- Barra de Métricas y KPIs de Usuarios -->
-    <div class="row q-col-gutter-md q-mb-lg">
-      <div class="col-12 col-sm-6 col-md-3">
+    <!-- Barra de Métricas y KPIs de Usuarios (2x2 en móvil) -->
+    <div class="row q-col-gutter-sm q-col-gutter-md-md q-mb-md q-mb-md-lg">
+      <div class="col-6 col-md-3">
         <q-card class="kpi-card shadow-1" flat>
           <div class="row items-center no-wrap">
             <div class="kpi-icon-box bg-blue-1 text-primary q-mr-md flex flex-center">
@@ -43,10 +43,10 @@
         </q-card>
       </div>
 
-      <div class="col-12 col-sm-6 col-md-3">
+      <div class="col-6 col-md-3">
         <q-card class="kpi-card shadow-1" flat>
           <div class="row items-center no-wrap">
-            <div class="kpi-icon-box bg-indigo-1 text-indigo-8 q-mr-md flex flex-center">
+            <div class="kpi-icon-box bg-indigo-1 text-indigo-8 q-mr-sm q-mr-md-md flex flex-center">
               <q-icon name="verified_user" size="22px" />
             </div>
             <div>
@@ -57,10 +57,10 @@
         </q-card>
       </div>
 
-      <div class="col-12 col-sm-6 col-md-3">
+      <div class="col-6 col-md-3">
         <q-card class="kpi-card shadow-1" flat>
           <div class="row items-center no-wrap">
-            <div class="kpi-icon-box bg-primary-1 text-primary q-mr-md flex flex-center">
+            <div class="kpi-icon-box bg-primary-1 text-primary q-mr-sm q-mr-md-md flex flex-center">
               <q-icon name="shield" size="22px" />
             </div>
             <div>
@@ -71,10 +71,10 @@
         </q-card>
       </div>
 
-      <div class="col-12 col-sm-6 col-md-3">
+      <div class="col-6 col-md-3">
         <q-card class="kpi-card shadow-1" flat>
           <div class="row items-center no-wrap">
-            <div class="kpi-icon-box bg-teal-1 text-teal-8 q-mr-md flex flex-center">
+            <div class="kpi-icon-box bg-teal-1 text-teal-8 q-mr-sm q-mr-md-md flex flex-center">
               <q-icon name="medical_services" size="22px" />
             </div>
             <div>
@@ -95,6 +95,11 @@
         />
       </q-card-section>
     </q-card>
+
+    <!-- Botón flotante para móvil -->
+    <q-page-sticky class="lt-sm" position="bottom-right" :offset="[18, 18]">
+      <q-btn fab icon="add" color="primary" class="mobile-fab" @click="openCreateDialog" />
+    </q-page-sticky>
 
     <!-- Modal de Creación / Edición de Usuario -->
     <new-user

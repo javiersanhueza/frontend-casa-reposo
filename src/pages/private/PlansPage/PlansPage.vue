@@ -22,14 +22,14 @@
         color="primary"
         icon="add"
         label="Registrar"
-        class="text-weight-bold create-btn"
+        class="gt-xs text-weight-bold create-btn"
         @click="openCreateDialog"
       />
     </div>
 
-    <!-- KPIs -->
-    <div class="row q-col-gutter-md q-mb-lg">
-      <div class="col-12 col-sm-6 col-md-3">
+    <!-- KPIs (2x2 en móvil) -->
+    <div class="row q-col-gutter-sm q-col-gutter-md-md q-mb-md q-mb-md-lg">
+      <div class="col-6 col-md-3">
         <q-card class="kpi-card shadow-1" flat>
           <div class="row items-center justify-between no-wrap">
             <div>
@@ -43,7 +43,7 @@
         </q-card>
       </div>
 
-      <div class="col-12 col-sm-6 col-md-3">
+      <div class="col-6 col-md-3">
         <q-card class="kpi-card shadow-1" flat>
           <div class="row items-center justify-between no-wrap">
             <div>
@@ -57,7 +57,7 @@
         </q-card>
       </div>
 
-      <div class="col-12 col-sm-6 col-md-3">
+      <div class="col-6 col-md-3">
         <q-card class="kpi-card shadow-1" flat>
           <div class="row items-center justify-between no-wrap">
             <div>
@@ -71,7 +71,7 @@
         </q-card>
       </div>
 
-      <div class="col-12 col-sm-6 col-md-3">
+      <div class="col-6 col-md-3">
         <q-card class="kpi-card shadow-1" flat>
           <div class="row items-center justify-between no-wrap">
             <div>
@@ -246,6 +246,11 @@
         <q-btn unelevated no-caps color="primary" icon="add" label="Registrar" @click="openCreateDialog" />
       </div>
     </q-card>
+
+    <!-- Botón flotante para móvil -->
+    <q-page-sticky class="lt-sm" position="bottom-right" :offset="[18, 18]">
+      <q-btn fab icon="add" color="primary" class="mobile-fab" @click="openCreateDialog" />
+    </q-page-sticky>
 
     <!-- Modal Crear / Editar Plan -->
     <new-plan-dialog

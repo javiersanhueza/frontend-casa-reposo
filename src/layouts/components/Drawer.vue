@@ -42,7 +42,7 @@
     <!-- Footer del Drawer -->
     <div class="drawer-footer q-pa-sm border-top-subtle bg-slate-50">
       <div class="row items-center justify-between text-caption text-grey-6 q-px-xs">
-        <span class="text-weight-bold font-11">Crozier OS v2.6</span>
+        <span class="text-weight-bold font-11">v2.6</span>
         <span class="row items-center font-11">
           <q-icon name="verified" size="14px" class="q-mr-xs text-positive" />
           Norma MINSAL
